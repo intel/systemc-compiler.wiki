@@ -2,7 +2,9 @@ Intel Compiler for SystemC (ICSC) translates synthesizable cycle-accurate System
 
 ## Getting started
 
-ICSC is based on Clang/LLVM and can be installed in any Linux OS. There is detailed instruction how to build and run ISCS at Ubuntu Linux. 
+ICSC is based on Clang/LLVM and can be installed in any Linux OS. 
+
+There is detailed instruction how to build and run ISCS at Ubuntu Linux at [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started). 
 
 ## Main features
 
