@@ -1,0 +1,121 @@
+This pages explains building and installation of ICSC on Linux OS.  In the following description Ubuntu 20.4 is used, all operations are given for bash terminal.
+
+## Preparing environment
+
+It needs to have:
+ * C++ compiler supports C++17, default Ubuntu C++ compiler is g++ 9.3.0 that works fine
+ * CMake version 3.12 or later, default Ubuntu CMake version is 3.16
+ * git to clone ISCS repository
+
+Clone ISCS source repository to ```$ICSC_HOME``` folder:
+```bash
+$ git clone https://github.com/intel/systemc-compiler my_iscs_folder
+$ export ICSC_HOME=my_iscs_folder
+```
+
+## Preparing dependencies
+
+It needs to have:
+ * Protobuf version 3.6.1 or later, can be downloaded from https://github.com/protocolbuffers/protobuf/releases
+ * LLVM 7.0.0 and Clang 7.0.0, can be downloaded from https://releases.llvm.org/download.html#7.0.0
+
+Download Protobuf, LLVM and Clang into ```$ICSC_HOME``` folder.
+
+### Building and installing Protobuf
+
+```bash
+$ cd $ICSC_HOME/protobuf-3.13
+$ mkdir build && cd build
+$ cmake ../cmake/ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME -DBUILD_SHARED_LIBS=ON
+$ make -j8
+$ make install
+```
+
+### Building and installing LLVM/Clang
+
+It needs to put Clang source ```cfe-7.0.0.src``` into ```llvm-7.0.0.src/tools``` done by first command below.
+
+```bash
+$ mv $ICSC_HOME/cfe-7.0.0.src $ICSC_HOME/llvm-7.0.0.src/tools/clang
+$ cd $ICSC_HOME/llvm-7.0.0.src
+$ mkdir build && cd build
+$ cmake ../llvm-7.0.0.src -DLLVM_ENABLE_ASSERTIONS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
+$ make -j8
+$ make install
+```
+
+## Building and installing ICSC
+
+```bash
+$ cd $ICSC_HOME/icsc
+$ mkdir build && cd build
+$ cmake ../ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
+$ make -j8
+$ make install
+```
+
+### Folders and files
+
+After installation there following folder structure:
+
+```bash
+ $ICSC_HOME
+   * bin                 -- binary utilities, can be removed
+   * build               -- build folder, can be removed
+   * examples            -- a few illustrative examples 
+   * icsc                -- ICSC sources
+        * cmake          -- CMake files
+        * components     -- assertions, fifo and other library components
+        * doc            -- user guide latex and pdf files
+        * sc_elab        -- elaborator sources 
+        * sc_tool        -- ISCS sources  
+        * systemc        -- patched SystemC 2.3.3 sources
+   * include             -- LLVM/Clang, SystemC and other headers
+   * lib
+   * libexec
+   * lib64
+   * share
+   * tests               -- unit tests 
+   * LICENSE.txt
+   * README.md
+   * setenv.sh           -- set environment in bash  
+```
+
+## Run examples and tests
+
+There are number of examples in ```examples``` sub-folder:
+* ```asserts```    -- immediate and temporal SystemC assertions with SVA generation
+* ```counter```    -- simple counter with SC_METHOD and SC_CTHREAD processes
+* ```decoder```    -- configurable FIFO example
+* ```fsm```        -- finite state machine coding 
+* ```intrinsic```  -- Verilog code intrinsic example
+* ```int_error```  -- error reporting example, dangling pointer de-reference inside
+* ```latch_ff```   -- simple latch and flip flop with asynchronous reset
+
+There are number of unit tests in ```tests``` sub-folder:
+
+To build and run them to generate SystemVerilog it needs:
+
+```bash
+$ cd $ICSC_HOME
+$ mkdir build && cd build
+$ cmake ../                          # prepare Makefiles 
+$ ctest -j8                          # compile and run Verilog generation
+                                     # use "-jN" key to run in "N" processes
+$ cd examples/counter                # go to counter example folder 
+$ cat sv_out/counter.sv              # print generated Verilog file 
+```
+
+Run SystemC simulation of an example in ```bash``` terminal:
+
+```bash
+$ cd $ICSC_HOME
+$ mkdir build && cd build
+$ cmake ../                          # prepare Makefiles 
+$ make counter                       # compile SystemC simulation for counter example
+$ cd examples/counter                # go to counter example folder
+$ ./counter                          # run SystemC simulation 
+```
+
+
+
