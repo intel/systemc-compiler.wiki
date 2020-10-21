@@ -1,4 +1,4 @@
-Intel Compiler for SystemC (ICSC) translates synthesizable cycle-accurate SystemC code to synthesizable SystemVerilog code.
+Intel&reg; Compiler for SystemC* (ICSC) translates synthesizable cycle-accurate SystemC code to synthesizable SystemVerilog code.
 
 ## Getting started
 
