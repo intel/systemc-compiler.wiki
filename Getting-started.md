@@ -62,14 +62,17 @@ After installation there is the following folder structure:
  $ICSC_HOME
    * bin                 -- binary utilities, can be removed
    * build               -- build folder, can be removed
-   * examples            -- a few illustrative examples 
    * icsc                -- ICSC sources
+        * build          -- build folder, can be removed        
         * cmake          -- CMake files
         * components     -- assertions, fifo and other library components
+        * designs        -- folder for user designs with an design template
         * doc            -- user guide latex and pdf files
+        * examples       -- a few illustrative examples 
         * sc_elab        -- elaborator sources 
         * sc_tool        -- ISCS sources  
         * systemc        -- patched SystemC 2.3.3 sources
+        * tests          -- unit tests 
         * .gitmodules    -- not intended to be used here, can be removed
         * CMakeLists.txt -- Cmake file for ICSC tool
         * LICENSE.txt    -- Apache 2.0 WITH LLVM exceptions license
@@ -79,8 +82,6 @@ After installation there is the following folder structure:
    * libexec             -- can be removed
    * lib64               -- tool compiled libraries
    * share               -- can be removed  
-   * tests               -- unit tests 
-   * designs             -- folder for user designs with an design template
    * CMakeLists.txt      -- CMake file for examples, tests and user designs
    * README              -- build and run examples, tests and used designs description
    * setenv.sh           -- set environment script for bash terminal  
@@ -92,6 +93,7 @@ There are number of examples in ```examples``` sub-folder:
 * ```asserts```    -- immediate and temporal SystemC assertions with SVA generation
 * ```counter```    -- simple counter with SC_METHOD and SC_CTHREAD processes
 * ```decoder```    -- configurable FIFO example
+* ```dvcon20```    -- assertion performance evaluation examples
 * ```fsm```        -- finite state machine coding 
 * ```intrinsic```  -- Verilog code intrinsic example
 * ```int_error```  -- error reporting example, dangling pointer de-reference inside
@@ -108,7 +110,7 @@ $ cmake ../                          # prepare Makefiles
 $ ctest -j8                          # compile and run Verilog generation
                                      # use "-jN" key to run in "N" processes
 $ cd examples/counter                # go to counter example folder 
-$ cat sv_out/counter.sv              # print generated Verilog file 
+$ cat sv_out/counter.sv              # see generated Verilog file 
 ```
 
 Run SystemC simulation of an example in ```bash``` terminal:
