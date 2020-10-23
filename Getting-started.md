@@ -58,7 +58,7 @@ $ make install
 
 After installation there is the following folder structure:
 
-```bash
+```text
  $ICSC_HOME
    * bin                 -- binary utilities, can be removed
    * build               -- build folder, can be removed
@@ -71,7 +71,7 @@ After installation there is the following folder structure:
         * sc_tool        -- ISCS sources  
         * systemc        -- patched SystemC 2.3.3 sources
         * .gitmodules    -- not intended to be used here, can be removed
-        * CMakeLists.txt -- cmake file for ICSC tool
+        * CMakeLists.txt -- Cmake file for ICSC tool
         * LICENSE.txt    -- Apache 2.0 WITH LLVM exceptions license
         * README.md      -- Tool description
    * include             -- LLVM/Clang, SystemC and other headers
@@ -81,7 +81,7 @@ After installation there is the following folder structure:
    * share               -- can be removed  
    * tests               -- unit tests 
    * designs             -- folder for user designs with an design template
-   * CMakeLists.txt      -- cmake file for examples, tests and user designs
+   * CMakeLists.txt      -- CMake file for examples, tests and user designs
    * README              -- build and run examples, tests and used designs description
    * setenv.sh           -- set environment script for bash terminal  
 ```
