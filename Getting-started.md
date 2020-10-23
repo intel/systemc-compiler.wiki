@@ -5,12 +5,12 @@ This pages explains building and installation of ICSC on Linux OS.  In the follo
 It needs to have:
  * C++ compiler supports C++17, default Ubuntu C++ compiler is g++ 9.3.0 that works fine
  * CMake version 3.12 or later, default Ubuntu CMake version is 3.16
- * git to clone ISCS repository
+ * git to clone ICSC repository
 
-Clone ISCS source repository to ```$ICSC_HOME``` folder:
+Setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
 ```bash
-$ git clone https://github.com/intel/systemc-compiler my_iscs_folder
-$ export ICSC_HOME=my_iscs_folder
+$ export ICSC_HOME=/home/user/my_iscs_folder
+$ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
 
 ## Preparing dependencies
