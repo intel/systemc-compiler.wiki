@@ -3,9 +3,9 @@ Intel&reg; Compiler for SystemC* (ICSC) translates synthesizable cycle-accurate 
 ## Pages
 
 * [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started)
+* [Run tool options](https://github.com/intel/systemc-compiler/wiki/Run-tool-options)
 * [SystemC/C++ supported](https://github.com/intel/systemc-compiler/wiki/SystemC--supported)
 * [Assertions in SystemC](https://github.com/intel/systemc-compiler/wiki/Assertions-in-SystemC)
-* [Run tool options](https://github.com/intel/systemc-compiler/wiki/Run-tool-options)
 
 ## Main features
 
