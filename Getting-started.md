@@ -100,18 +100,27 @@ There are number of examples in ```examples``` sub-folder:
 * ```latch_ff```   -- simple latch and flip flop with asynchronous reset
 
 There are number of unit tests in ```tests``` sub-folder:
+* ```const_prop``` -- constant propagation analysis tests
+* ```cthread```    -- general tests in ```SC_CTHREAD```
+* ```elab_only```  -- dynamic elaborator tests
+* ```method```     -- general tests in ```SC_METHOD```
+* ```mif```        -- modular interface tests
+* ```misc``        -- extra tests
+* ```record```     -- local and members of struct and class type
+* ```state``       -- state tests
+* ```uniquify``    -- module uniquification tests
 
-To build and run them to generate SV code it needs:
+Build and run examples, tests and designs to generate SystemVerilog code:
 
 ```bash
 $ cd $ICSC_HOME
 $ source setenv.sh                   # setup path to SVC package
 $ mkdir build && cd build
 $ cmake ../                          # prepare Makefiles 
-$ ctest -j8                          # compile and run Verilog generation
+$ ctest -j8                          # compile and run SV generation
 ```
 
-Generated SV files are placed in ```sv_out``` folders: 
+Generated SV files are put into ```sv_out``` folders: 
 
 ```bash
 $ cd examples/counter                # go to counter example folder 
