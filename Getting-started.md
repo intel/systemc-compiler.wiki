@@ -52,6 +52,8 @@ $ mkdir build && cd build
 $ cmake ../ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
 $ make -j8
 $ make install
+$ cd $ICSC_HOME
+$ source setenv.sh 
 ```
 
 ### Folders and files
