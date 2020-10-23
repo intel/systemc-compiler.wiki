@@ -24,7 +24,7 @@ Download Protobuf, LLVM and Clang into ```$ICSC_HOME``` folder.
 ### Building and installing Protobuf
 
 ```bash
-$ cd $ICSC_HOME/protobuf-3.13
+$ cd $ICSC_HOME/protobuf-3.13.0
 $ mkdir build && cd build
 $ cmake ../cmake/ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME -DBUILD_SHARED_LIBS=ON
 $ make -j8
@@ -39,7 +39,7 @@ It needs to put Clang source ```cfe-7.0.0.src``` into ```llvm-7.0.0.src/tools```
 $ mv $ICSC_HOME/cfe-7.0.0.src $ICSC_HOME/llvm-7.0.0.src/tools/clang
 $ cd $ICSC_HOME/llvm-7.0.0.src
 $ mkdir build && cd build
-$ cmake ../llvm-7.0.0.src -DLLVM_ENABLE_ASSERTIONS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
+$ cmake ../ -DLLVM_ENABLE_ASSERTIONS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
 $ make -j8
 $ make install
 ```
@@ -71,13 +71,14 @@ After installation there following folder structure:
         * sc_tool        -- ISCS sources  
         * systemc        -- patched SystemC 2.3.3 sources
    * include             -- LLVM/Clang, SystemC and other headers
-   * lib
+   * lib                 -- tool compiled libraries
    * libexec
-   * lib64
+   * lib64               -- tool compiled libraries
    * share
    * tests               -- unit tests 
-   * LICENSE.txt
-   * README.md
+   * designs             -- folder for user designs with an design template
+   * LICENSE.txt         -- Apache 2.0 WITH LLVM exceptions license
+   * README.md           -- Tool description
    * setenv.sh           -- set environment in bash  
 ```
 
