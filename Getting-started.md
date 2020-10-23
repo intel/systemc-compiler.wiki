@@ -52,8 +52,6 @@ $ mkdir build && cd build
 $ cmake ../ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
 $ make -j8
 $ make install
-$ cd $ICSC_HOME
-$ source setenv.sh 
 ```
 
 ### Folders and files
@@ -107,10 +105,10 @@ To build and run them to generate SystemVerilog it needs:
 
 ```bash
 $ cd $ICSC_HOME
+$ source setenv.sh                   # setup path to SVC package
 $ mkdir build && cd build
 $ cmake ../                          # prepare Makefiles 
 $ ctest -j8                          # compile and run Verilog generation
-                                     # use "-jN" key to run in "N" processes
 $ cd examples/counter                # go to counter example folder 
 $ cat sv_out/counter.sv              # see generated Verilog file 
 ```
