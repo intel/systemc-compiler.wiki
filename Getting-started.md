@@ -56,7 +56,7 @@ $ make install
 
 ### Folders and files
 
-After installation there following folder structure:
+After installation there is the following folder structure:
 
 ```bash
  $ICSC_HOME
@@ -70,16 +70,20 @@ After installation there following folder structure:
         * sc_elab        -- elaborator sources 
         * sc_tool        -- ISCS sources  
         * systemc        -- patched SystemC 2.3.3 sources
+        * .gitmodules    -- not intended to be used here, can be removed
+        * CMakeLists.txt -- cmake file for ICSC tool
+        * LICENSE.txt    -- Apache 2.0 WITH LLVM exceptions license
+        * README.md      -- Tool description
    * include             -- LLVM/Clang, SystemC and other headers
    * lib                 -- tool compiled libraries
-   * libexec
+   * libexec             -- can be removed
    * lib64               -- tool compiled libraries
-   * share
+   * share               -- can be removed  
    * tests               -- unit tests 
    * designs             -- folder for user designs with an design template
-   * LICENSE.txt         -- Apache 2.0 WITH LLVM exceptions license
-   * README.md           -- Tool description
-   * setenv.sh           -- set environment in bash  
+   * CMakeLists.txt      -- cmake file for examples, tests and user designs
+   * README              -- build and run examples, tests and used designs description
+   * setenv.sh           -- set environment script for bash terminal  
 ```
 
 ## Run examples and tests
