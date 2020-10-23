@@ -101,7 +101,7 @@ There are number of examples in ```examples``` sub-folder:
 
 There are number of unit tests in ```tests``` sub-folder:
 
-To build and run them to generate SystemVerilog it needs:
+To build and run them to generate SV code it needs:
 
 ```bash
 $ cd $ICSC_HOME
@@ -109,8 +109,13 @@ $ source setenv.sh                   # setup path to SVC package
 $ mkdir build && cd build
 $ cmake ../                          # prepare Makefiles 
 $ ctest -j8                          # compile and run Verilog generation
+```
+
+Generated SV files are placed in ```sv_out``` folders: 
+
+```bash
 $ cd examples/counter                # go to counter example folder 
-$ cat sv_out/counter.sv              # see generated Verilog file 
+$ cat sv_out/counter.sv              # see generated SystemVerilog file 
 ```
 
 Run SystemC simulation of an example in ```bash``` terminal:
