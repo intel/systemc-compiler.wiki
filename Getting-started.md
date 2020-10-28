@@ -155,5 +155,13 @@ $ cd examples/counter                # go to counter example folder
 $ ./counter                          # run SystemC simulation 
 ```
 
+# Generate my design SV code
 
+To generate SV code, the SystemC design can be placed into ```$ICSC_HOME\icsc\designs``` folder. There is an empty design template in that folder.
+
+For example you have created ```MyDesign``` folder and put all SystemC files and ```CMakeLists.txt``` there. To add the design it needs to add ```MyDesign``` folder into ```$ICSC_HOME\icsc\designs\CMakeLists.txt```:
+```cmake
+...
+add_subdirectory(MyDesign)
+```
 
