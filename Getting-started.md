@@ -2,7 +2,7 @@ This pages explains building and installation of ICSC on Linux OS.  In the follo
 
 ## Preparing environment
 
-It needs to have:
+It needs to have/install:
  * C++ compiler supports C++17, default Ubuntu C++ compiler is g++ 9.3.0 that works fine
  * CMake version 3.12 or later, default Ubuntu CMake version is 3.16
  * git to clone ICSC repository
@@ -12,6 +12,20 @@ Setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$IC
 $ export ICSC_HOME=/home/user/my_iscs_folder
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
+
+There are two way how to install ICSC described below:
+* Installation with install.sh provided
+* Manual installation
+
+# Installation with install.sh
+
+Open bash terminal and run ```./install.sh``` in ```$ICSC_HOME``` folder:
+```bash
+$ cd $ICSC_HOME
+$ ./install.sh
+```
+
+# Manual installation
 
 ## Preparing dependencies
 
@@ -54,7 +68,7 @@ $ make -j8
 $ make install
 ```
 
-### Folders and files
+## Folders and files after installation
 
 After installation there is the following folder structure:
 
@@ -105,10 +119,10 @@ There are number of unit tests in ```tests``` sub-folder:
 * ```elab_only```  -- dynamic elaborator tests
 * ```method```     -- general tests in ```SC_METHOD```
 * ```mif```        -- modular interface tests
-* ```misc``        -- extra tests
+* ```misc```        -- extra tests
 * ```record```     -- local and members of struct and class type
-* ```state``       -- state tests
-* ```uniquify``    -- module uniquification tests
+* ```state```       -- state tests
+* ```uniquify```    -- module uniquification tests
 
 Build and run examples, tests and designs to generate SystemVerilog code:
 
