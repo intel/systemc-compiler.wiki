@@ -27,3 +27,6 @@ There is detailed instruction how to build and run ISCS at Ubuntu Linux at [Gett
 
 ## SystemC resources
 
+SystemC is C++ based language specified by IEEE 1666-2011.
+
+SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/) where OSCI SystemC distribution and documentation can be found. The last SystemC version 2.3.3 which is available.
