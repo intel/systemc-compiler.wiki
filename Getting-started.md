@@ -13,9 +13,32 @@ $ export ICSC_HOME=/home/user/my_iscs_folder
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
 
-There are two way how to install ICSC described below:
-* Installation with install.sh provided
+Before installation there is the following folder structure:
+
+```text
+ $ICSC_HOME
+   * icsc      
+        * cmake          -- CMake files
+        * components     -- assertions, fifo and other library components
+        * designs        -- folder for user designs with an design template
+        * doc            -- user guide latex and pdf files
+        * examples       -- a few illustrative examples 
+        * sc_elab        -- elaborator sources 
+        * sc_tool        -- ISCS sources  
+        * systemc        -- patched SystemC 2.3.3 sources
+        * tests          -- unit tests 
+        * .gitmodules    -- not intended to be used here, can be removed
+        * CMakeLists.txt -- Cmake file for ICSC tool
+        * LICENSE.txt    -- Apache 2.0 WITH LLVM exceptions license
+        * README.md      -- Tool description
+        * install.sh     -- Installation script
+```
+
+
+There are two ways how to install ICSC:
+* Installation with ```install.sh``` 
 * Manual installation
+
 
 # Installation with install.sh
 
@@ -103,6 +126,7 @@ After installation there is the following folder structure:
         * CMakeLists.txt -- Cmake file for ICSC tool
         * LICENSE.txt    -- Apache 2.0 WITH LLVM exceptions license
         * README.md      -- Tool description
+        * install.sh     -- Installation script
    * include             -- LLVM/Clang, SystemC and other headers
    * lib                 -- tool compiled libraries
    * libexec             -- can be removed
