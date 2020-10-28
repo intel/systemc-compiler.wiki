@@ -19,10 +19,12 @@ There are two way how to install ICSC described below:
 
 # Installation with install.sh
 
-Open bash terminal and run ```./install.sh``` in ```$ICSC_HOME``` folder:
+The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```.
+
+Open bash terminal and run ```icsc/install.sh``` from ```$ICSC_HOME``` folder:
 ```bash
 $ cd $ICSC_HOME
-$ ./install.sh
+$ icsc/install.sh
 ```
 
 # Manual installation
@@ -68,7 +70,17 @@ $ make -j8
 $ make install
 ```
 
-## Folders and files after installation
+## Generating SystemVerilog code for examples, tests and designs
+
+```bash
+$ cd $ICSC_HOME
+$ source setenv.sh                   # setup path to SVC package
+$ mkdir build && cd build
+$ cmake ../                          # prepare Makefiles 
+$ ctest -j8                          # compile and run SV generation
+```
+
+# Folders and files after installation
 
 After installation there is the following folder structure:
 
@@ -101,7 +113,7 @@ After installation there is the following folder structure:
    * setenv.sh           -- set environment script for bash terminal  
 ```
 
-## Run examples and tests
+# Run examples and tests
 
 There are number of examples in ```examples``` sub-folder:
 * ```asserts```    -- immediate and temporal SystemC assertions with SVA generation
@@ -124,25 +136,16 @@ There are number of unit tests in ```tests``` sub-folder:
 * ```state```       -- state tests
 * ```uniquify```    -- module uniquification tests
 
-Build and run examples, tests and designs to generate SystemVerilog code:
-
-```bash
-$ cd $ICSC_HOME
-$ source setenv.sh                   # setup path to SVC package
-$ mkdir build && cd build
-$ cmake ../                          # prepare Makefiles 
-$ ctest -j8                          # compile and run SV generation
-```
-
-Generated SV files are put into ```sv_out``` folders: 
-
+After generation SV code by ```install.sh``` or manually, the generated SV files are put into ```sv_out``` folders. 
+For ```counter``` example: 
 ```bash
 $ cd examples/counter                # go to counter example folder 
 $ cat sv_out/counter.sv              # see generated SystemVerilog file 
 ```
 
-Run SystemC simulation of an example in ```bash``` terminal:
+## Run SystemC simulation 
 
+SystemC simulation for examples and tests can be run with:
 ```bash
 $ cd $ICSC_HOME
 $ mkdir build && cd build
