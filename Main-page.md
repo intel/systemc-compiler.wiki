@@ -30,3 +30,8 @@ There is detailed instruction how to build and run ISCS at Ubuntu Linux at [Gett
 SystemC is C++ based language specified by IEEE 1666-2011.
 
 SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/) where OSCI SystemC distribution and documentation can be found. The last SystemC version 2.3.3 which is available.
+
+## Presentations and papers 
+
+* [SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC](http://events.dvcon.org/Europe/2019/proceedings/slides/02_2.pptx) at DvCon`2019, [full paper pdf](http://events.dvcon.org/Europe/2019/proceedings/papers/02_2.pdf)
+* Temporal assertions in SystemC at SystemC evolution day`2020 TBD
