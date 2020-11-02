@@ -95,30 +95,30 @@ auto e = b >> 8;        // OK: single sc_biguint variable used
 (6) Pointer assignment in general case can lead to different pointer values in branches/iterations possible. Pointer is replaced in generated code by its value variable, so it should have the same value at any Phi function. As this constraint is difficult to check, general assignment is prohibited.
 
 
-
 ## Supported C++ and SystemC types
 
-Supported types conversion into SV
+Supported data types conversion into SV. If type width in the current platform differs from specified by SC synthesizable standard, warning is reported. ```long``` and ```unsigned long``` translated into 32bit or 64bit SV type depends on current platform. 
  
 | C++/SC type               | SV type           | SC synthesizable standard |
 | ------------------------- | ----------------- | ------------------------- |
-| sc_int<N>, sc_bigint<N>   | logic signed [N]  |  |
-| sc_uint<N>, sc_biguint<N> | logic [N]	        |  |
-| bool	                    | logic             |  |
-| char, signed char         | logic signed [8]  |  |
-| unsigned char             | logic [8]         |  |
-| short	                    | logic signed [16] |  |
-| unsigned short            | logic [16]        |  |
+| ```sc_int<N>```, ```sc_bigint<N>```   | logic signed [N]  | Nbit |
+| ```sc_uint<N>```, ```sc_biguint<N>``` | logic [N]	    | Nbit |
+| bool	                    | logic             | 1bit |
+| char, signed char         | logic signed [8]  | 8bit |
+| unsigned char             | logic [8]         | 8bit |
+| short	                    | logic signed [16] | 16bit |
+| unsigned short            | logic [16]        | 16bit |
 | int                       | integer           | 32bit |
 | unsigned int              | integer unsigned  | 32bit |
-| long                      | logic signed [64] | 32/64bit depends on platform |
+| long                      | logic signed [32] / logic signed [64] | 32/64bit depends on platform |
+| unsigned long             | logic [32] / logic [64]        | 32/64bit depends on platform |
 | long long                 | logic signed [64] | 64bit |
-| unsigned long             | logic [64]        | 32/64bit depends on platform |
-| unsigned long long        | logic [64]        |  64bit |
-| __uint128_t               | logic [128 ]      |   |
+| unsigned long long        | logic [64]        | 64bit |
+| int8_t, int16_t, int32_t, int64_t | logic signed [8] / logic signed [16] / logic signed [32] / logic signed [64] | 8bit / 16bit/ 32bit/ 64bit |
+| uint8_t, uint16_t, uint32_t, uint64_t | logic [8] / logic [16] / logic [32] / logic [64] | 8bit / 16bit/ 32bit/ 64bit |
 | __int128_t                | logic signed [128] |  |
+| __uint128_t               | logic [128]        |  |
 
-As long and unsigned long always generated as logic 64bit, only 64bit platforms are supported.
 
 ## Unsupported C++ and SystemC types
 * sc_event
