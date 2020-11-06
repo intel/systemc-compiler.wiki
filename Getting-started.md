@@ -46,8 +46,8 @@ The ```install.sh``` script contains all the stages of manual installation, that
 
 Open bash terminal and run ```icsc/install.sh``` from ```$ICSC_HOME``` folder:
 ```bash
-$ cd $ICSC_HOME/icsc
-$ ./install.sh
+$ cd $ICSC_HOME
+$ icsc/install.sh
 ```
 
 # Manual installation
