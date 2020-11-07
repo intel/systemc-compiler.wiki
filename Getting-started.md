@@ -50,6 +50,36 @@ $ cd $ICSC_HOME
 $ icsc/install.sh
 ```
 
+Before use the installed tool in a new terminal it needs to run ```setenv.sh```:
+```bash
+$ export ICSC_HOME=/home/user/my_iscs_folder     
+$ cd $ICSC_HOME
+$ source setenv.sh
+$ 
+```
+
+## Generating SV code for one specific example or design:
+```bash
+$ cd $ICSC_HOME
+$ source setenv.sh                   # setup path to SVC package
+$ cd build   
+$ cmake ../                          # prepare Makefiles 
+$ ctest -R DesignTargetName          # compile and run SV generation
+```
+where ```DesignTargetName``` is target name in ```CMakeLists.txt```.
+
+
+## Generating SV code for examples, tests and designs
+```bash
+$ cd $ICSC_HOME
+$ source setenv.sh                   # setup path to SVC package
+$ cd build   
+$ cmake ../                          # prepare Makefiles 
+$ ctest -j8                          # compile and run SV generation
+```
+
+
+
 # Manual installation
 
 ## Preparing dependencies
@@ -91,16 +121,6 @@ $ mkdir build && cd build
 $ cmake ../ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
 $ make -j8
 $ make install
-```
-
-## Generating SystemVerilog code for examples, tests and designs
-
-```bash
-$ cd $ICSC_HOME
-$ source setenv.sh                   # setup path to SVC package
-$ mkdir build && cd build
-$ cmake ../                          # prepare Makefiles 
-$ ctest -j8                          # compile and run SV generation
 ```
 
 # Folders and files after installation
