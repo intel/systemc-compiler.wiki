@@ -55,30 +55,7 @@ Before use the installed tool in a new terminal it needs to run ```setenv.sh```:
 $ export ICSC_HOME=/home/user/my_iscs_folder     
 $ cd $ICSC_HOME
 $ source setenv.sh
-$ 
 ```
-
-## Generating SV code for one specific example or design:
-```bash
-$ cd $ICSC_HOME
-$ source setenv.sh                   # setup path to SVC package
-$ cd build   
-$ cmake ../                          # prepare Makefiles 
-$ ctest -R DesignTargetName          # compile and run SV generation
-```
-where ```DesignTargetName``` is target name in ```CMakeLists.txt```.
-
-
-## Generating SV code for examples, tests and designs
-```bash
-$ cd $ICSC_HOME
-$ source setenv.sh                   # setup path to SVC package
-$ cd build   
-$ cmake ../                          # prepare Makefiles 
-$ ctest -j8                          # compile and run SV generation
-```
-
-
 
 # Manual installation
 
@@ -180,8 +157,28 @@ There are number of unit tests in ```tests``` sub-folder:
 * ```state```       -- state tests
 * ```uniquify```    -- module uniquification tests
 
+## Generating SV code for one specific example or design
+```bash
+$ cd $ICSC_HOME
+$ source setenv.sh                   # setup path to SVC package
+$ cd build   
+$ cmake ../                          # prepare Makefiles 
+$ ctest -R DesignTargetName          # compile and run SV generation
+```
+where ```DesignTargetName``` is a target name in ```CMakeLists.txt```.
+
+
+## Generating SV code for examples, tests and designs
+```bash
+$ cd $ICSC_HOME
+$ source setenv.sh                   # setup path to SVC package
+$ cd build   
+$ cmake ../                          # prepare Makefiles 
+$ ctest -j8                          # compile and run SV generation
+```
+
 After generation SV code by ```install.sh``` or manually, the generated SV files are put into ```sv_out``` folders. 
-For ```counter``` example: 
+For ```counter``` example 
 ```bash
 $ cd examples/counter                # go to counter example folder 
 $ cat sv_out/counter.sv              # see generated SystemVerilog file 
