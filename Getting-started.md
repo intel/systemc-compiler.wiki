@@ -47,14 +47,16 @@ The ```install.sh``` script contains all the stages of manual installation, that
 Open bash terminal and run ```icsc/install.sh``` from ```$ICSC_HOME``` folder:
 ```bash
 $ cd $ICSC_HOME
-$ icsc/install.sh
+$ icsc/install.sh         -- download and install all required components
+$ cd $ICSC_HOME
+$ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
 ```
 
 Before use the installed tool in a new terminal it needs to run ```setenv.sh```:
 ```bash
 $ export ICSC_HOME=/home/user/my_iscs_folder     
 $ cd $ICSC_HOME
-$ source setenv.sh
+$ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
 ```
 
 # Manual installation
