@@ -24,10 +24,12 @@ svc_target(my_project ELAB_TOP tb.top)  # Top module instance name blocks
 
 SVC has several options, which can be specified as ```svc_target``` parameters:
 * ```ELAB_TOP``` – design top module name, it needs to specify it if there are more than one modules instantiated/created in sc_main;
+* ```MODULE_PREFIX``` - module prefix string, no prefix if not specified, prefix applied for every module excluding Verilog intrinsic (module with ```__SC_TOOL_VERILOG_MOD__```) and memory modules (modules with ```__SC_TOOL_MEMORY_NAME__```);
+* ```REPLACE_CONST_VALUE``` – replace constant with its evaluated value if possible, by default constant variable is used;
 * ```INIT_LOCAL_VARS``` – initialize non-initialized process local variables with zero to avoid latches, that related to CPP data types only, SC data types always initialized with 0;
-* ```NO_SVA_GENERATE``` – do not generate SVA from immediate and temporal [SystemC assertions](https://github.com/intel/systemc-compiler/wiki/Assertions-in-SystemC), normally SVA are generated;
+* ```NO_SVA_GENERATE``` – do not generate SVA from immediate and temporal [SystemC 
+assertions](https://gitlab.devtools.intel.com/sctools/svcr/wikis/Assertions-in-SystemC), normally SVA are generated;
 * ```NO_REMOVE_EXTRA_CODE``` – do not remove unused variable and unused code, normally such code is removed to improve readability;
-* ```KEEP_CONST_VARIABLES``` – NOT SUPPORTED YET (planned in 1.4), keep constant variable in Verilog instead of replacing it by evaluated value;
 
 Deprecated options, will be removed soon:
 * ```SINGLE_BLOCK_CTHREAD``` – generate monolithic always_ff block for clocked thread process which contains state transition and process logic, normally two always blocks are generated: always_comb with all process logic and always_ff with state update;
