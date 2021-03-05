@@ -1,11 +1,11 @@
-Intel&reg; Compiler for SystemC* (ICSC) translates synthesizable cycle-accurate SystemC code to synthesizable SystemVerilog code.
+## Introduction
 
-## Pages
+Intel&reg; Compiler for SystemC* (ICSC) translates synthesizable SystemC code to synthesizable SystemVerilog.
 
-* [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started)
-* [Run tool options](https://github.com/intel/systemc-compiler/wiki/Run-tool-options)
-* [SystemC/C++ supported](https://github.com/intel/systemc-compiler/wiki/SystemC--supported)
-* [Assertions in SystemC](https://github.com/intel/systemc-compiler/wiki/Assertions-in-SystemC)
+ICSC supports SystemC synthesizable subset in method and thread processes and arbitrary C++ code in module constructors. The tool produces human-readable SystemVerilog for complex multi-module designs in tens of seconds. 
+This tool is focused on improving productivity of design and verification engineers and leaves optimization work for an underlying logic synthesis tool. It performs design checks to detect non-synthesizable code and common coding mistakes. ICSC is based on LLVM/Clang frontend, that allows to support modern C++ standards.
+
+ICSC has a common library which includes collections of FIFOs, clock gate cells, zero-delay channels and others. ICSC supports SystemC immediate and temporal assertions translation into SystemVerilog Assertions (SVA).
 
 ## Main features
 
@@ -27,13 +27,13 @@ An instruction how to build and run ISCS at Ubuntu 20.04 is given at [Getting st
 
 ## SystemC resources
 
-SystemC is C++ based language specified by IEEE 1666-2011.
+SystemC is C++ based language specified by [IEEE 1666-2011](https://standards.ieee.org/standard/1666-2011.html).
 
-SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/) where OSCI SystemC distribution and documentation can be found. The last SystemC version 2.3.3 which is available.
+SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/). The last available SystemC version is 2.3.3.
 
 ## Presentations and papers 
 
-* [SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC](http://events.dvcon.org/Europe/2019/proceedings/slides/02_2.pptx) at DvCon'2019, [full paper pdf](http://events.dvcon.org/Europe/2019/proceedings/papers/02_2.pdf)
+* SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC at DvCon'2019: [presentation](http://events.dvcon.org/Europe/2019/proceedings/slides/02_2.pptx), [full paper](http://events.dvcon.org/Europe/2019/proceedings/papers/02_2.pdf)
 * Temporal assertions in SystemC at DvCon'2020 and SystemC evolution day'2020 TBD
 
 ## Contacts
