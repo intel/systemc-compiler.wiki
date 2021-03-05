@@ -1,4 +1,4 @@
-This pages explains building and installation of ICSC on Linux OS.  In the following description Ubuntu 20.4 is used, all operations are given for bash terminal.
+This pages explains building and installation of ICSC on Linux OS.  In the following description Ubuntu 20.04 is used, all operations are given for bash terminal.
 
 # Preparing environment
 
