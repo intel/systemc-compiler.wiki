@@ -1,19 +1,25 @@
-This pages explains building and installation of ICSC on Linux OS.  In the following description Ubuntu 20.04 is used, all operations are given for bash terminal.
+This page explains building and installation of ICSC on any Linux OS. In the following description Ubuntu 20.04 is used, all operations are given for bash terminal.
 
-# Preparing environment
+ICSC is based on Clang/LLVM tool chain. It uses Google Protobuf library and patched SystemC library. Patched SystemC sources are uploaded into ICSC repository.   
 
-It needs to have/install:
+There are two ways to install ICSC: 
+ * Installation with install.sh script
+ * Manual installation
+
+# Prepare to installation
+
+ICSC can be installed at any Linux OS with:
  * C++ compiler supports C++17, default Ubuntu C++ compiler is g++ 9.3.0 that works fine
  * CMake version 3.12 or later, default Ubuntu CMake version is 3.16
  * git to clone ICSC repository
 
-Setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
+Initial step before installation is to setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
 ```bash
 $ export ICSC_HOME=/home/user/my_iscs_folder
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
 
-Before installation there is the following folder structure:
+After clone before installation there is the following folder structure:
 
 ```text
  $ICSC_HOME
@@ -35,11 +41,6 @@ Before installation there is the following folder structure:
 ```
 
 
-There are two ways how to install ICSC:
-* Installation with ```install.sh``` 
-* Manual installation
-
-
 # Installation with install.sh
 
 The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```.
@@ -52,7 +53,7 @@ $ cd $ICSC_HOME
 $ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
 ```
 
-Before use the installed tool in a new terminal it needs to run ```setenv.sh```:
+Before using the installed tool in a new terminal it needs to run ```setenv.sh```:
 ```bash
 $ export ICSC_HOME=/home/user/my_iscs_folder     
 $ cd $ICSC_HOME
@@ -71,6 +72,8 @@ Download Protobuf, LLVM and Clang into ```$ICSC_HOME``` folder.
 
 ### Building and installing Protobuf
 
+Download Protobuf version 3.6.1 or later from https://github.com/protocolbuffers/protobuf/releases into ```$ICSC_HOME``` folder.
+
 ```bash
 $ cd $ICSC_HOME/protobuf-3.13.0
 $ mkdir build && cd build
@@ -81,7 +84,7 @@ $ make install
 
 ### Building and installing LLVM/Clang
 
-It needs to put Clang source ```cfe-7.0.0.src``` into ```llvm-7.0.0.src/tools``` done by first command below.
+Download LLVM 7.0.0 and Clang 7.0.0 from https://releases.llvm.org/download.html#7.0.0 into ```$ICSC_HOME``` folder.
 
 ```bash
 $ mv $ICSC_HOME/cfe-7.0.0.src $ICSC_HOME/llvm-7.0.0.src/tools/clang
@@ -136,7 +139,7 @@ After installation there is the following folder structure:
    * setenv.sh           -- set environment script for bash terminal  
 ```
 
-# Run examples and tests
+# Run tool for examples and tests
 
 There are number of examples in ```examples``` sub-folder:
 * ```asserts```    -- immediate and temporal SystemC assertions with SVA generation
@@ -159,10 +162,10 @@ There are number of unit tests in ```tests``` sub-folder:
 * ```state```       -- state tests
 * ```uniquify```    -- module uniquification tests
 
-## Generating SV code for one specific example or design
+## Generate SV code for one specific example or design
 ```bash
 $ cd $ICSC_HOME
-$ source setenv.sh                   # setup path to SVC package
+$ source setenv.sh                   # setup PATH and LD_LIBRARY_PATH
 $ cd build   
 $ cmake ../                          # prepare Makefiles 
 $ ctest -R DesignTargetName          # compile and run SV generation
@@ -170,17 +173,17 @@ $ ctest -R DesignTargetName          # compile and run SV generation
 where ```DesignTargetName``` is a target name in ```CMakeLists.txt```.
 
 
-## Generating SV code for examples, tests and designs
+## Generate SV code for examples, tests and designs
 ```bash
 $ cd $ICSC_HOME
-$ source setenv.sh                   # setup path to SVC package
+$ source setenv.sh                   # setup PATH and LD_LIBRARY_PATH
 $ cd build   
 $ cmake ../                          # prepare Makefiles 
 $ ctest -j8                          # compile and run SV generation
 ```
 
-After generation SV code by ```install.sh``` or manually, the generated SV files are put into ```sv_out``` folders. 
-For ```counter``` example 
+Generated SystemVerilog files are put into ```sv_out``` folders.
+For ```counter``` example:
 ```bash
 $ cd examples/counter                # go to counter example folder 
 $ cat sv_out/counter.sv              # see generated SystemVerilog file 
@@ -198,13 +201,38 @@ $ cd examples/counter                # go to counter example folder
 $ ./counter                          # run SystemC simulation 
 ```
 
-# Generate my design SV code
+# Run tool for custom design
 
-To generate SV code, the SystemC design can be placed into ```$ICSC_HOME\icsc\designs``` folder. There is an empty design template in that folder.
+To run ICSC for custom design it needs to create a CMakeList.txt file for the project. SystemVeriog generation is performed with ```svc_target``` function call. ```svc_target``` is CMake function defined in ```$ICSC_HOME/lib64/cmake/SVC/svc_target.cmake```. 
 
-For example you have created ```MyDesign``` folder and put all SystemC files and ```CMakeLists.txt``` there. To add the design it needs to add ```MyDesign``` folder into ```$ICSC_HOME\icsc\designs\CMakeLists.txt```:
-```cmake
-...
-add_subdirectory(MyDesign)
+The custom design can be placed into ```$ICSC_HOME/icsc/designs``` folder. 
+There is an empty design template ```$ICSC_HOME/icsc/designs/template```. This design template contains ```example.cpp``` and ```dut.h``` files. 
+In the design template top module is specified as  variable name ```dut_inst``` which is instantiated in module ```tb```, so full SystemC name is ```tb.dut_inst```.
+
+```cpp
+# Design template CMakeList.txt file
+project(mydesign)
+
+# All synthesizable source files must be listed here (not in libraries)
+add_executable(mydesign example.cpp)
+
+# Test source directory
+target_include_directories(mydesign PUBLIC $ENV{ICSC_HOME}/examples/template)
+
+# Add compilation options
+# target_compile_definitions(mydesign PUBLIC -DMYOPTION)
+# target_compile_options(mydesign PUBLIC -Wall)
+
+# Add optional library, do not add SystemC library (it added by svc_target)
+#target_link_libraries(mydesign sometestbenchlibrary)
+
+# svc_target will create @mydesign_sctool executable that runs code generation 
+# and @mydesign that runs general SystemC simulation
+# ELAB_TOP parameter accepts hierarchical name of DUT  
+# (that is SystemC name, returned by sc_object::name() method)
+svc_target(mydesign ELAB_TOP tb.dut_inst)
 ```
+ 
+
+
 
