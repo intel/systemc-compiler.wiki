@@ -7,7 +7,7 @@ This page describes how various features of SystemC and C++ are supported by ICS
 * Signal -- SystemC ```sc_signal```
 * Port -- SystemC ```sc_in``` and ```sc_out```
 * Port interface -- ```sc_port<IF>``` connected to module/modular interface which implements ```IF```
-* SC vector -- SystemC ```sc_vector```, can contain inheritors of SystemC ```sc_object```.
+* SC vector -- SystemC ```sc_vector<T>```, container contains objects of type ```T```.
 
 ## Elaboration stage requirements (Module constructors)
 1. Dynamic allocation requirements. Allocation using ```new``` is supported for ```sc_objects```. For all other cases new is not supported, use ```sc_new``` instead. Allocation using ```sc_new``` and ```sc_new_array``` supports all usage cases of built-in ```new```.
