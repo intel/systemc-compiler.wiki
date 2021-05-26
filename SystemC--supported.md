@@ -10,7 +10,7 @@ This page describes how various features of SystemC and C++ are supported by ICS
 * SC vector -- SystemC ```sc_vector<T>```, container contains objects of type ```T```.
 
 ## Elaboration stage requirements (Module constructors)
-1. Dynamic allocation requirements. Allocation using ```new``` is supported for ```sc_objects```. For all other cases new is not supported, use ```sc_new``` instead. Allocation using ```sc_new``` and ```sc_new_array``` supports all usage cases of built-in ```new```.
+1. Dynamic allocation requirements. Allocation using ```new``` is supported for ```sc_objects``` (ports, signals, modules). For all other cases new is not supported, use use ```sc_new``` for single object and ```sc_new_array``` for array. Allocation with ```sc_new``` and ```sc_new_array``` supports all usage cases of built-in ```new```.
 1. Unique owning pointer for heap-allocated objects. Two pointers to same object are not supported and leads to incorrect code generated.
 1. Non-rectangular data structures are not supported, with exception for arrays of modules. Rectangular data structures means all the pointers in array points to sub-array of the same size.
 1. All ports must be connected to signals in the design or its testbench. If a port not connected to a signal in the design (connected in testbench), such a port is promoted to design top module port which has the correspondent name. In case of name collision, numerical suffix is used (suffix starts with 0).
