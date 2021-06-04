@@ -54,6 +54,7 @@ Function can return result by value only. Return by reference or by  pointer not
      *  Increment section can have increment or decrement of the loop variable, cannot have function call.
 1. An empty loop is removed by default. There is no issue with loop condition as it cannot contain any side effects. There can be issue with the removed loop counter,  if it declared outside and used after the loop. To avoid empty loops/```if```/```switch``` removing ```NO_REMOVE_EXTRA_CODE``` option should be used (see details at [Tool options](https://github.com/intel/systemc-compiler/wiki/Run-tool-options)).
 1. Arrays are supported as module members and function local variables. Multidimensional arrays supported. Array of pointers supported. Array of signals/ports supported. Array of signal/port pointers supported.
+1. Array in-place initialization supported. Array initialization by zeros with empty brackets ```{}``` supported (7).
 1. Array of modules supported. Array of pointers to module/modular interface supported. In array of module/modular interface base class pointers all elements must be the same class (virtual functions analyzed for the first element only). Array of modular interfaces not supported yet (will be supported in 1.4). Array of port interfaces (```sc_port<IF>```) not supported.
 1. Array of records supported. Array of pointers to record supported. In array of base class pointers all elements must be the same class (virtual functions analyzed for the first element only). Record which is element of an array must have empty constructor and no member initialization.
 1. Array of any pointers must be homogeneous, all elements created with operator ```new```, but not pointers to existing objects. That includes array of  record/modular interface pointers. Record/modular interface in array cannot have members of any pointer type, port interface (```sc_port<IF>```), array of pointers or port interfaces, array of record/modular interface. 
@@ -97,6 +98,14 @@ auto e = b >> 8;        // OK: single sc_biguint variable used
 
 (6) Pointer assignment in general case can lead to different pointer values in branches/iterations possible. Pointer is replaced in generated code by its value variable, so it should have the same value at any Phi function. As this constraint is difficult to check, general assignment is prohibited.
 
+(7) Example for array initialization:
+```cpp
+int a[3][2] = {};                 // Initialization by zeros
+sc_uint<4> b[3][2];               // Initialization by zeros for SC integer, the same as using {}
+int c[3][2] = {1,2};              // Partial initialization
+int d[3][2] = {1,2,3,4,5,6};      // All elements initialization
+int e[3][2] = {{1,2,3},{4,5,6}};  // All elements initialization
+```
 
 ## Supported C++ and SystemC types
 
