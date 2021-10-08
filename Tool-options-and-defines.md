@@ -1,11 +1,32 @@
-To run ICSC tool  for the custom project it needs to create ```CMakeList.txt``` file.
-SystemVeriog code generation is done with ```svc_target``` function. ```svc_target``` is CMake function defined in ```$ICSC_HOME/lib64/cmake/SVC/svc_target.cmake```.
+To run ICSC tool it needs to create general ```CMakeList.txt``` file for the project.
+Veriog code generation is done with ```svc_target``` function. ```svc_target``` is CMake function defned in ```$ICSC_HOME/lib64/cmake/SVC/svc_target.cmake```.
+
+There is simple ```CMakeList.txt``` example for target ```my_project```. The design contains ```dut.cpp``` and ```fifo.cpp``` source files and headers placed in ```include``` and ```include/fifo``` folders.
+
+```cmake
+add_executable(my_project dut.cpp fifo.cpp)
+set(MY_INCLUDE_FOLDERS include include/fifo)
+target_include_directories(my_project PUBLIC MY_INCLUDE_FOLDERS)
+
+set(MY_COMPILE_DEFINES ...)             # User specified defines
+set(MY_COMPILE_OPTION ...)              # User specified options
+set(MY_PROJECT_LIBRARIES ...)           # User specified libraries w/o source code
+
+target_compile_definitions(my_project PUBLIC MY_COMPILE_DEFINES)
+target_compile_options(my_project PUBLIC MY_COMPILE_OPTIONS)
+# Do not add SystemC library (it added in svc_target)
+target_link_libraries(my_project PUBLIC MY_PROJECT_LIBRARIES)
+
+svc_target(my_project ELAB_TOP tb.top)  # Top module instance name blocks
+```
 
 ICSC has several options, which can be specified as ```svc_target``` parameters:
 * ```ELAB_TOP``` – design top module name, it needs to be specified if top module is instantiated outside of ```sc_main()``` or if there are more than one modules in ```sc_main()```;
-* ```MODULE_PREFIX``` – module prefix string, no prefix if not specified, prefix applied for every module excluding Verilog intrinsic (module with ```__SC_TOOL_VERILOG_MOD__```) and memory modules (modules with ```__SC_TOOL_MEMORY_NAME__```);
+* ```MODULE_PREFIX``` – module prefix string, no prefix if not specified, prefix applied for every module excluding SV intrinsic (module with ```__SC_TOOL_VERILOG_MOD__```) and memory modules (modules with ```__SC_TOOL_MEMORY_NAME__```);
 * ```REPLACE_CONST_VALUE``` – replace constant with its evaluated value if possible, by default constant variable is used;
 * ```INIT_LOCAL_VARS``` – initialize non-initialized process local variables with zero to avoid latches, that related to CPP data types only, SC data types always initialized with 0;
+* ```INIT_RESET_LOCAL_VARS``` – initialize non-initialized clocked thread local variables declared in reset section with zero, that related to CPP data types only, SC data types always initialized with 0;
+* ```PORT_MAP_GENERATE``` - generate port map file and top module wrapper with flatten port arrays, port map file used for SC/SV mixed language simulation, top module wrapper used for logic synthesis tools which do not support unpacked port array in top module interface;
 * ```NO_SVA_GENERATE``` – do not generate SVA from immediate and temporal [SystemC 
 assertions](https://gitlab.devtools.intel.com/sctools/svcr/wikis/Assertions-in-SystemC), normally SVA are generated;
 * ```NO_REMOVE_EXTRA_CODE``` – do not remove unused variable and unused code in generated SV, normally such code is removed to improve readability.
