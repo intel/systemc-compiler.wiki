@@ -10,7 +10,7 @@ There are two ways to install ICSC:
 
 ICSC can be installed at any Linux OS with:
  * C++ compiler supports C++17, default Ubuntu C++ compiler is g++ 9.3.0 that works fine
- * CMake version 3.12 or later, default Ubuntu CMake version is 3.16
+ * CMake version 3.13 or later, default Ubuntu CMake version is 3.16
  * git to clone ICSC repository
 
 Initial step before installation is to setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
@@ -66,7 +66,7 @@ $ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
 
 It needs to have:
  * Protobuf version 3.6.1 or later, can be downloaded from https://github.com/protocolbuffers/protobuf/releases
- * LLVM 7.0.0 and Clang 7.0.0, can be downloaded from https://releases.llvm.org/download.html#7.0.0
+ * LLVM 12.0.1 and Clang 12.0.1, can be downloaded from https://releases.llvm.org/download.html#12.0.1
 
 Download Protobuf, LLVM and Clang into ```$ICSC_HOME``` folder.
 
@@ -84,11 +84,11 @@ $ make install
 
 ### Building and installing LLVM/Clang
 
-Download LLVM 7.0.0 and Clang 7.0.0 from https://releases.llvm.org/download.html#7.0.0 into ```$ICSC_HOME``` folder.
+Download LLVM 12.0.1 and Clang 12.0.1 from https://releases.llvm.org/download.html#12.0.1 into ```$ICSC_HOME``` folder.
 
 ```bash
-$ mv $ICSC_HOME/cfe-7.0.0.src $ICSC_HOME/llvm-7.0.0.src/tools/clang
-$ cd $ICSC_HOME/llvm-7.0.0.src
+$ mv $ICSC_HOME/clang-12.0.1.src $ICSC_HOME/llvm-12.0.1.src/tools/clang
+$ cd $ICSC_HOME/llvm-12.0.1.src
 $ mkdir build && cd build
 $ cmake ../ -DLLVM_ENABLE_ASSERTIONS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
 $ make -j8
