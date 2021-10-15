@@ -148,7 +148,6 @@ There are number of examples in ```examples``` sub-folder:
 * ```dvcon20```    -- assertion performance evaluation examples
 * ```fsm```        -- finite state machine coding 
 * ```intrinsic```  -- Verilog code intrinsic example
-* ```int_error```  -- error reporting example, dangling pointer de-reference inside
 * ```latch_ff```   -- simple latch and flip flop with asynchronous reset
 
 There are number of unit tests in ```tests``` sub-folder:
