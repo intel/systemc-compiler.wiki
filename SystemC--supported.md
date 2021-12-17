@@ -63,7 +63,7 @@ Access to modular interface members allowed through a port interface (```sc_port
 1. Array of records supported. Array of pointers to record supported. In array of base class pointers all elements must be the same class (virtual functions analyzed for the first element only). Record which is element of an array must have empty constructor and no member initialization.
 1. Array of any pointers, including record/modular interface pointers, must be homogeneous: 
     * all elements must be ```nullptr``` or created with operator ```new```, no pointers to existing objects allowed,
-    * all MIF/record, pointed by array elements, must have the same process code and member function code (8).
+    * all MIF/record, pointed by array elements, must have the same process code and member function code (9).
 1. Record/modular interface in array cannot have members of array of pointers, array of port interfaces, and array of record/modular interface. Such record/modular interface can have non-pointer member and arrays of data and ports/signals.
 1. Array of record cannot be accessed at index which is the same array element, for example: ```a[a[i].m].m;``` -– not supported, ```a[b[i].n].m``` –- supported.
 1. Array and array of pointers, including array of signals/ports, can be passed into function. Multidimensional array also can be passed into function.
@@ -120,7 +120,26 @@ int d[3][2] = {1,2,3,4,5,6};      // All elements initialization
 int e[3][2] = {{1,2,3},{4,5,6}};  // All elements initialization
 ```
 
-(8) Example of constant initialization in ```before_end_of_elaboration```
+(8) Example for non-homogeneous array of modular interfaces:
+```cpp
+struct A : sc_module, sc_interface {
+   bool par;
+   A(bool par_) : par(par_) {}
+   int f() {
+       return (par ? 1 : 2);     // Different code depends on ctor parameter
+   } 
+};
+struct B : sc_module {
+   A* a[N];
+   B () {
+      for (int i = 0; i < N; ++i) 
+          a = new A(i==0);       // Different modular interface -- not supported 
+   } 
+};
+
+```
+
+(9) Example of constant initialization in ```before_end_of_elaboration```
 ```cpp
 const unsigned* C = nullptr;
 void before_end_of_elaboration() override {
