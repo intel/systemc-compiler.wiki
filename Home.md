@@ -33,8 +33,8 @@ SystemC is developed and supported by [Accellera Systems Initiative](https://www
 
 ## Presentations and papers 
 
-* SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC at DvCon'2019: [presentation](http://events.dvcon.org/Europe/2019/proceedings/slides/02_2.pptx), [full paper](http://events.dvcon.org/Europe/2019/proceedings/papers/02_2.pdf)
-* Temporal assertions in SystemC at DvCon'2020 and SystemC evolution day'2020 TBD
+* SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC at DvCon'2019: [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc.pdf)
+* Temporal assertions in SystemC at DvCon'2020 and SystemC evolution day'2020  [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert.pdf)
 
 ## Contacts
 
