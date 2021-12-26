@@ -31,7 +31,7 @@ SystemC is C++ based language specified by [IEEE 1666-2011](https://standards.ie
 
 SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/). The last available SystemC version is 2.3.3.
 
-## Presentations and papers 
+## Publications 
 
 * SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC at DvCon'2019: [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc.pdf)
 * Temporal assertions in SystemC at DvCon'2020 and SystemC evolution day'2020  [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert.pdf)
