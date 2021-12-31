@@ -23,7 +23,7 @@ svc_target(my_project ELAB_TOP tb.top)  # Top module instance name blocks
 ICSC has several options, which can be specified as ```svc_target``` parameters:
 * ```ELAB_TOP``` – design top module name, it needs to be specified if top module is instantiated outside of ```sc_main()``` or if there are more than one modules in ```sc_main()```;
 * ```MODULE_PREFIX``` – module prefix string, no prefix if not specified, prefix applied for every module excluding SV intrinsic (module with ```__SC_TOOL_VERILOG_MOD__```) and memory modules (modules with ```__SC_TOOL_MEMORY_NAME__```);
-* ```UNSIGNED``` – unsigned mode for designs with unsigned arithmetic only, see more details below;
+* ```UNSIGNED``` – unsigned mode for designs with unsigned arithmetic only, see more details below (TBD);
 * ```REPLACE_CONST_VALUE``` – replace constant with its evaluated value if possible, by default constant variable is used;
 * ```INIT_LOCAL_VARS``` – initialize non-initialized process local variables with zero to avoid latches, that related to CPP data types only, SC data types always initialized with 0;
 * ```INIT_RESET_LOCAL_VARS``` – initialize non-initialized clocked thread local variables declared in reset section with zero, that related to CPP data types only, SC data types always initialized with 0;
@@ -36,23 +36,3 @@ ICSC tool provides ```__SC_TOOL__``` define for input SystemC project translatio
 
 To completely disable SystemC temporal assertion macro ```SCT_ASSERT_OFF``` can be defined. That allows to hide all assertion specific code to meet SystemC synthesizable standard requirements. ```SCT_ASSERT_OFF``` is required if the SystemC design is passed through a tool which includes its own (not patched) SystemC library.
 
-## Unsigned mode
-
-Unsigned mode is intendent for designs with unsigned arithmetic only. That means all variables and constants types are unsigned, the expressions are evaluated as non-negative.
-
-In this mode variables and constants types as well as expressions types are checked to be unsigned. C99 types declared in ```<cstdint>``` like ```uint8_t```, ```uint16_t``` are not allowed in this mode.
-Literals could be signed and unsigned (with suffix ```U```) in all operations except shifts. In shift expressions both arguments, including literals, should be unsigned.
-
-```cpp
-int i;                    // Warning, signed type variable  
-unsigned u = 1;     
-unsigned long ul = 2
-sc_uint<12> x = 3;
-sc_int<12> y;             // Warning, signed type variable 
-sc_biguint<32> bx = 4;
-uint8_t z;                // Warning, C99 types not allowed
-const unsigned N = 42;
-ul = u + 1; 
-ul = 1 << x;              // Warning, signed literal in shift 
-ul = 1U << x;           
-```
