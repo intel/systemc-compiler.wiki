@@ -14,6 +14,7 @@ This page describes how various features of SystemC and C++ are supported by ICS
 1. Unique owning pointer for heap-allocated objects. Two pointers to same object are not supported and leads to incorrect code generated.
 1. Non-rectangular data structures are not supported, with exception for arrays of modules. Rectangular data structures means all the pointers in array points to sub-array of the same size.
 1. All ports must be connected to signals in the design or its testbench. If a port not connected to a signal in the design (connected in testbench), such a port is promoted to design top module port which has the correspondent name. In case of name collision, numerical suffix is used (suffix starts with 0).
+1. Signals (sc_signal) and ports (sc_in/sc_out) cannot have a record as type parameter (will be supported soon).
 
 ## Process code requirements (Methods and threads)
 1. Module is C++ class or structure inherits ```sc_module```. Module can have data members, signal/port members, and module/modular interface/record members. Module can have method and clocked thread processes. Module can have process functions as well as other member functions.
