@@ -157,7 +157,7 @@ Supported data types conversion into SV. If type width in the current platform d
 | sc_int<N>, sc_bigint<N>   | logic signed [N]  |  |
 | sc_uint<N>, sc_biguint<N> | logic [N]	        |  |
 | bool	                    | logic             |  |
-| char, signed char, int8_t | logic signed [8]  |  |
+| char, signed char, int8_t | logic signed [8]  | ```const char*``` considered as string literal  |
 | unsigned char, uint8_t    | logic [8]         |  |
 | short, int16_t            | logic signed [16] |  |
 | unsigned short, uint16_t  | logic [16]        |  |
