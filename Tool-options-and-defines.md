@@ -24,7 +24,6 @@ ICSC has several options, which can be specified as ```svc_target``` parameters:
 * ```ELAB_TOP``` – design top module name, it needs to be specified if top module is instantiated outside of ```sc_main()``` or if there are more than one modules in ```sc_main()```;
 * ```MODULE_PREFIX``` – module prefix string, no prefix if not specified, prefix applied for every module excluding SV intrinsic (module with ```__SC_TOOL_VERILOG_MOD__```) and memory modules (modules with ```__SC_TOOL_MEMORY_NAME__```);
 * ```UNSIGNED``` – unsigned mode for designs with unsigned arithmetic only, see more details below;
-* ```REPLACE_CONST_VALUE``` – replace constant with its evaluated value if possible, by default constant variable is used;
 * ```INIT_LOCAL_VARS``` – initialize non-initialized process local variables with zero to avoid latches, that related to CPP data types only, SC data types always initialized with 0;
 * ```INIT_RESET_LOCAL_VARS``` – initialize non-initialized clocked thread local variables declared in reset section with zero, that related to CPP data types only, SC data types always initialized with 0;
 * ```PORT_MAP_GENERATE``` - generate port map file and top module wrapper with flatten port arrays, port map file used for SC/SV mixed language simulation, top module wrapper used for logic synthesis tools which do not support unpacked port array in top module interface;
