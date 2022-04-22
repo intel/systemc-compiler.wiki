@@ -172,8 +172,10 @@ Supported data types conversion into SV. If type width in the current platform d
 | __uint128_t               | logic [128 ]      |   |
 | __int128_t                | logic signed [128] |  |
 
+### Literals
+Literals up to 4096 symbols in given radix are supported. Literals with more than 64bit can be provided as ```string``` or ```const char*``` literal or constant variable. 
 
-## Unsupported C++ and SystemC types
+### Unsupported C++ and SystemC types
 * sc_event
 * sc_fifo, sc_mutex, sc_semaphore, sc_buffer
 * sc_signal_resolved, sc_signal_rv
