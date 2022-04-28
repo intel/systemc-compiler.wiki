@@ -21,9 +21,14 @@ This page describes how various features of SystemC and C++ are supported by ICS
 1. Modular interface is module which inherits ```sc_interface```. Modular interface has all module features, but in generated SV it is flattened into its parent module. That gives more flexibility in using modular interface, including access its members and call member functions from parent module and peer modular interfaces.
 1. Any module/modular interface must have at least one constructor. Module/modular interface constructor must have ```sc_module_name``` parameter which can be passed to ```sc_module``` inheritor or just not used. Module/modular interface constructor can contains arbitrary C++ code. 
 
-1. Record is C++ class/structure which is not SystemC module or modular interface. Record can be member of module/modular interface as well as local variables in process functions. Records intended to represent set of plain data fields only.  
-1. Records are supported with limitations. Record can have member functions and data type members. Record cannot have another record members, signal/port or module/modular interface members. Record cannot have any pointer or array members. Record cannot have any base classes. 
-1. Record can have constructor, field in-place initialization and initializer list. Record constructor cannot have function calls.
+1. Record is C++ (template)class/structure which is not SystemC module or modular interface. Record can be member of module/modular interface as well as local variables in process functions. Records intended to represent set of plain data fields.
+
+1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer or array members. 
+
+1. Record can have constructor, field in-place initialization and initializer list.  Record constructor can contain function calls. Record field in-place initialization and constructor initializer list cannot contain function calls.
+
+1. Record can have multiple base classes. Record base class cannot have constructor body (constructor body should be empty), but can have initialization list and in-place initializations. Virtual functions in records not supported.
+
 1. There is one top module in design. Top module can contains module instances as well as other fields. All instances are module fields, no global/namespace variables supported. Global/namespace constants supported.
 1. Module/modular interface/record non-static data members and static constant data members supported. No static non-constant data members allowed. 
 1. Module/modular interface/record static and non-static functions supported. Global/namespace functions supported. Recursive functions not supported. 
