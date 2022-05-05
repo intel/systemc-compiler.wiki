@@ -23,7 +23,7 @@ This page describes how various features of SystemC and C++ are supported by ICS
 
 1. Record is C++ (template)class/structure which is not SystemC module or modular interface. Record can be member of module/modular interface as well as local variables in process functions. Records intended to represent set of plain data fields.
 
-1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer or array members. 
+1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer or array members. Record cannot have copy/move constructors and any operators. Record to record assignment not supported yet (will be supported in 2022).
 
 1. Record can have constructor, field in-place initialization and initializer list.  Record constructor can contain function calls. Record field in-place initialization and constructor initializer list cannot contain function calls.
 
