@@ -1,10 +1,10 @@
 ## Immediate assertions
 
-There are several types of C++, SystemC, and SVC assertions to use in design verification:
+There are several types of C++, SystemC, and ICSC assertions to use in design verification:
 
-* ```assert(expr)``` -- general C++ assertion, in case of violation leads to abort SystemC simulation, ignored by SVC;
-* ```sc_assert(expr)``` -– SystemC assertion, leads to report fatal error (```SC_REPORT_FATAL```), ignored by SVC;
-* ```sct_assert(expr [, msg = ""])``` -– SVC assertion, in simulation has the same behavior as ```assert```, SVA generates System Verilog assertion (SVA) for it. Second parameter ```const char* msg``` is optional, contains message to print in simulation and used in SVA error message;
+* ```assert(expr)``` -- general C++ assertion, in case of violation leads to abort SystemC simulation, ignored by ICSC;
+* ```sc_assert(expr)``` -– SystemC assertion, leads to report fatal error (```SC_REPORT_FATAL```), ignored by ICSC;
+* ```sct_assert(expr [, msg = ""])``` -– ICSC assertion, in simulation has the same behavior as ```assert```, SVA generates System Verilog assertion (SVA) for it. Second parameter ```const char* msg``` is optional, contains message to print in simulation and used in SVA error message;
 
 Immediate assertions are declared in ```sct_assert.h``` (```components/common/sct_assert.h```). This assertion can be used for SystemC simulation ans well as for generated Verilog simulation. In generated Verilog there is equivalent SVA ```assert``` with error message if specified. Error message should be string literal (```const char*```).
 
@@ -18,12 +18,12 @@ void sct_assert_method()  {
 ```
 
 ```verilog
-// Generated Verilog
+// Generated SystemVerilog
 assert (cntr == 1) else $error("Assertion failed at test_sva_assert.cpp:55:9");
 assert (!enable) else $error("User error message at test_sva_assert.cpp:56:9");
 ``` 
 
-SVA for ```sct_assert``` generated in ```always_comb``` block that requires to consider exact delta cycle when used in the assertion signals/ports changed their values. That makes using ```sct_assert``` more complicated than temporal assertion ```SCT_ASSERT``` which described below. So, it is **strongly recommended** to use ```SCT_ASSERT(expr, clk.pos())``` instead of ```sct_assert(expr)```.
+SVA for ```sct_assert``` generated in ```always_comb``` block that requires to consider exact delta cycle when used in the assertion signals/ports changed their values. That makes using ```sct_assert``` more complicated than temporal assertion ```SCT_ASSERT``` in module scope or ```SCT_ASSERT_THREAD``` in thread process as described below. So, it is **strongly recommended** to use ```SCT_ASSERT(expr, clk.pos())``` or ```SCT_ASSERT_THREAD(expr, clk.pos())``` instead of ```sct_assert(expr)```.
 
 
 ## Temporal assertions
@@ -31,10 +31,11 @@ SVA for ```sct_assert``` generated in ```always_comb``` block that requires to c
 Temporal assertions in SystemC intended to be used for advanced verification of design properties with specified delays. These assertions looks similar to System Verilog assertions (SVA). The assertions can be added in SystemC design in module scope and clocked thread process:
 
 ```cpp 
-SCT_ASSERT(EXPR, EVENT);                  // In module scope 
-SCT_ASSERT(LHS, TIME, RHS, EVENT);        // In module scope 
-SCT_ASSERT(LHS, TIME, RHS);               // In clocked thread 
-SCT_ASSERT_LOOP(LHS, TIME, RHS, ITER);    // In for-loop inside of clocked thread
+SCT_ASSERT(EXPR, EVENT);                       // In module scope 
+SCT_ASSERT(LHS, TIME, RHS, EVENT);             // In module scope 
+SCT_ASSERT_THREAD(EXPR, EVENT);                // In clocked thread 
+SCT_ASSERT_THREAD(LHS, TIME, RHS, EVENT);      // In clocked thread 
+SCT_ASSERT_LOOP(LHS, TIME, RHS, EVENT, ITER);  // In for-loop inside of clocked thread
 ```
 These ways are complementary. Assertions in module scope avoids polluting process code. Assertions in clock thread allows to use member and local variables. Assertions in loop can access channel and port arrays.
 
@@ -113,10 +114,10 @@ sctAssertLine83 : assert property (
 
 Temporal assertions in clocked thread added with 
 ```cpp
-SCT_ASSERT (LHS, TIME, RHS);
+SCT_ASSERT_THREAD(EXPR, EVENT);                
+SCT_ASSERT_THREAD(LHS, TIME, RHS, EVENT);      
 ```
 
-No clock parameter required, as clock cycle determined by the current process sensitivity.
 These assertions can operate with local data variables and local/member constants. They also can operate with module member data variables which are modified in this process.
 
 Assertion in thread process can be placed in reset section (before first ```wait()```) or after reset section before main infinite loop. Assertions in main loop not supported. Assertions can be placed in ```if``` branch scopes, but this ```if``` must have statically evaluated condition. Variable condition of assertion should be considered in its antecedent (left) expression. 
@@ -125,9 +126,9 @@ Assertion in thread process can be placed in reset section (before first ```wait
 void thread_proc() {
    // Reset section
    ...
-   SCT_ASSERT(req, SCT_TIME(1), ready);     // Assertions in reset section
+   SCT_ASSERT_THREAD(req, SCT_TIME(1), ready, clk.pos());     // Assertions in reset section
    wait();                        
-   SCT_ASSERT(req, SCT_TIME(2,3), resp);    // Assertions after reset section
+   SCT_ASSERT_THREAD(req, SCT_TIME(2,3), resp, clk.pos());    // Assertions after reset section
 
    // Main loop 
    while (true) { 
@@ -163,17 +164,17 @@ sc_uint<8> m;
 ...
 void thread_proc() {
    int i = 0;
-   SCT_ASSERT(req, SCT_TIME(0), ready);           // OK
-   SCT_ASSERT(req, SCT_TIME(N+1), ready);         // OK, constant in time parameter
-   SCT_ASSERT(req, (2,3), i == 0);                // OK, local variable used
+   SCT_ASSERT_THREAD(req, SCT_TIME(0), ready, clk.pos());        // OK
+   SCT_ASSERT_THREAD(req, SCT_TIME(N+1), ready, clk.pos());      // OK, constant in time parameter
+   SCT_ASSERT_THREAD(req, (2,3), i == 0, clk.pos());             // OK, local variable used
    wait();
    if (N > 1) {
-       SCT_ASSERT(req, SCT_TIME(1), resp);        // OK, statically evaluated condition
+       SCT_ASSERT_THREAD(req, SCT_TIME(1), resp, clk.pos());     // OK, statically evaluated condition
    }
-   SCT_ASSERT(m > 1, (2), ready);                 // OK, member variable used
+   SCT_ASSERT_THREAD(m > 1, (2), ready, clk.pos());              // OK, member variable used
    while (true) {   
       ...
-      SCT_ASSERT(req, SCT_TIME(0), ready);         // Error, assertion in main loop
+      SCT_ASSERT_THREAD(req, SCT_TIME(0), ready, clk.pos());     // Error, assertion in main loop
       wait();
 }}
 ```
@@ -182,7 +183,7 @@ void thread_proc() {
 
 Temporal assertions in loop inside of clocked thread added with 
 ```cpp
-SCT_ASSERT_LOOP (LHS, TIME, RHS, ITER);
+SCT_ASSERT_LOOP (LHS, TIME, RHS, EVENT, ITER);
 ```
 ```ITER``` parameter is loop variable name or multiple names separated by comma.
 
@@ -193,9 +194,9 @@ void thread_proc() {
    // Reset section
    ...
    for (int i = 0; i < N; ++i) {
-      SCT_ASSERT_LOOP(req[i], SCT_TIME(1), ready[i], i);
+      SCT_ASSERT_LOOP(req[i], SCT_TIME(1), ready[i], clk.pos(), i);
       for (int j = 0; j < M; ++j) {
-         SCT_ASSERT_LOOP(req[i][j], SCT_TIME(2), resp[i][N-j+1], i, j);
+         SCT_ASSERT_LOOP(req[i][j], SCT_TIME(2), resp[i][N-j+1], clk.pos(), i, j);
    }}
    wait();                        
    while (true) { 
@@ -238,8 +239,9 @@ There are special assertions mostly intended for tool developers.
 
 ### Latch assertion usage 
 
-Normally SVC does not allow to have latch in SystemC source, but there are some cases where latch is required. There is SVC assertion ```sct_assert_latch``` which intended to specify latch in method process. It suppresses SVC error message for latch variable, signal or port. 
-Normally, method process is translated into ```always_comb``` block in Verilog,  method with latch assertion is translated into ```always_latch```.
+Normally ICSC does not allow to have latch in SystemC source, but there are some cases where latch is required. There is ICSC assertion ```sct_assert_latch``` which intended to specify latch in method process. It suppresses ICSC error message for latch variable, signal or port. 
+
+Normal method process translated into ```always_comb``` block in SystemVerilog. For method with latch ```always_latch``` block is generated.
 
 ```cpp
 // SystemC source for Clock Gate cell
@@ -264,6 +266,3 @@ begin : cgProc
     end
 end
 ```
-
-
-
