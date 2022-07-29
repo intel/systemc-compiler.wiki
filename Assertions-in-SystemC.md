@@ -33,6 +33,9 @@ Temporal assertions in SystemC intended to be used for advanced verification of 
 ```cpp 
 SCT_ASSERT(EXPR, EVENT);                       // In module scope 
 SCT_ASSERT(LHS, TIME, RHS, EVENT);             // In module scope 
+SCT_ASSERT_STABLE(LHS, TIME, RHS, EVENT);      // In module scope 
+SCT_ASSERT_ROSE(LHS, TIME, RHS, EVENT);        // In module scope 
+SCT_ASSERT_FELL(LHS, TIME, RHS, EVENT);        // In module scope 
 SCT_ASSERT_THREAD(EXPR, EVENT);                // In clocked thread 
 SCT_ASSERT_THREAD(LHS, TIME, RHS, EVENT);      // In clocked thread 
 SCT_ASSERT_LOOP(LHS, TIME, RHS, EVENT, ITER);  // In for-loop inside of clocked thread
@@ -69,9 +72,18 @@ Temporal assertions in module scope added with
 ```cpp 
 SCT_ASSERT(EXPR, EVENT);
 SCT_ASSERT (LHS, TIME, RHS, EVENT);
+SCT_ASSERT_STABLE(LHS, TIME, RHS, EVENT);      
+SCT_ASSERT_ROSE(LHS, TIME, RHS, EVENT);        
+SCT_ASSERT_FELL(LHS, TIME, RHS, EVENT);        
 ``` 
 
 If ```clk``` is clock input, then ```EVENT``` specified with ```clk.pos()```, ```clk.neg()``` or ```clk``` correspondingly. 
+
+```SCT_ASSERT_STABLE```, ```SCT_ASSERT_ROSE``` and ```SCT_ASSERT_FELL``` have some limitation on time parameter:
+ * ```SCT_ASSERT_STABLE``` can have time delay ```0``` and ```1``` and time interval with low time ```0``` and ```1```,
+ * ```SCT_ASSERT_ROSE``` and ```SCT_ASSERT_FELL``` can have time delay ```0``` and ```1```only.
+
+Time delay for these assertion means immediate or one cycle delayed checking of stable/rose/fell of the consequent expression. Time interval for ```SCT_ASSERT_STABLE``` specify how long the consequent expression should be stable.
 
 Assertion expression can operate with signals, ports, template parameters, constants and literals. Member data variables (not signals/ports) access in assertion leads to data race and therefore not supported. 
 
@@ -85,30 +97,46 @@ sc_signal<sc_uint<8>>* pval;
 int m;
 sc_uint<16> arr[N];
 ...
-SCT_ASSERT(req || val == 0, clk.pos());             // OK
-SCT_ASSERT(req, SCT_TIME(1), resp, clk.pos());      // OK
-SCT_ASSERT(req, SCT_TIME(N+1), resp, clk.neg());    // OK, constant in time parameter
-SCT_ASSERT(req, (2), val.read(), clk);              // OK, brackets only form
-SCT_ASSERT(val, SCT_TIME(2,3), *pval, clk.pos());   // OK, time interval
-SCT_ASSERT(arr[0], (N,2*N), arr[N-1], clk.pos());   // OK, brackets only form
-SCT_ASSERT(val == N, SCT_TIME(1), resp, clk.pos()); // OK, constant in assertion expression 
-SCT_ASSERT(m == 0, (1), resp, clk.pos());           // Error, member data variable used
-SCT_ASSERT(resp, (0,2), arr[m+1], clk.pos());       // Error, access array at non-literal index
+77: SCT_ASSERT(req || val == 0, clk.pos());             // OK
+78: SCT_ASSERT(req, SCT_TIME(1), resp, clk.pos());      // OK
+79: SCT_ASSERT(req, SCT_TIME(N+1), resp, clk.neg());    // OK, constant in time parameter
+80: SCT_ASSERT(req, (2), val.read(), clk);              // OK, brackets only form
+81: SCT_ASSERT(val, SCT_TIME(2,3), *pval, clk.pos());   // OK, time interval
+82: SCT_ASSERT(arr[0], (N,2*N), arr[N-1], clk.pos());   // OK, brackets only form
+83: SCT_ASSERT(val == N, SCT_TIME(1), resp, clk.pos()); // OK, constant in assertion expression 
+84: SCT_ASSERT(m == 0, (1), resp, clk.pos());           // Error, member data variable used
+85: SCT_ASSERT(resp, (0,2), arr[m+1], clk.pos());       // Error, access array at non-literal index
+86: SCT_ASSERT_STABLE(req, (0), resp, clk.pos());       // OK
+87: SCT_ASSERT_STABLE(req, (2), resp, clk.pos());       // Error, delay can be 0 or 1
+88: SCT_ASSERT_STABLE(req, (1,3), resp, clk.pos());     // OK
+89: SCT_ASSERT_ROSE(req, (0), resp, clk.pos());         // OK  
+90: SCT_ASSERT_FELL(req, (1), resp, clk.pos());         // OK  
+91: SCT_ASSERT_ROSE(req, (0,1), resp, clk.pos());       // Error, no time interval for rose and fell  
 ```
 Generated SVA:
 ```verilog
 `ifndef INTEL_SVA_OFF
-sctAssertLine80 : assert property (
+sctAssertLine77 : assert property (
     @(posedge clk) true |-> req || val == 0 );
-sctAssertLine81 : assert property (
+sctAssertLine78 : assert property (
     @(posedge clk) req |=> resp );
-sctAssertLine82 : assert property (
+sctAssertLine79 : assert property (
     @(negedge clk) req |-> ##4 resp );
-sctAssertLine83 : assert property (
+sctAssertLine80 : assert property (
     @(negedge clk) req |-> ##2 val );
+...
+sctAssertLine86 : assert property (
+    @(posedge clk) req |-> $stable(resp) );
+sctAssertLine88 : assert property (
+    @(posedge clk) req |=> $stable(resp)[*3] );
+sctAssertLine89 : assert property (
+    @(posedge clk) req |-> $rose(resp) );
+sctAssertLine90 : assert property (
+    @(posedge clk) req |=> $fell(resp) );
 ...
 `endif // INTEL_SVA_OFF
 ```
+
 
 ### Temporal assertions in clocked thread process
 
