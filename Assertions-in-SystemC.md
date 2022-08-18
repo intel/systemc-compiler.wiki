@@ -85,7 +85,9 @@ If ```clk``` is clock input, then ```EVENT``` specified with ```clk.pos()```, ``
 
 Time delay for these assertion means immediate or one cycle delayed checking of stable/rose/fell of the consequent expression. Time interval for ```SCT_ASSERT_STABLE``` specify how long the consequent expression should be stable.
 
-Assertion expression can operate with signals, ports, template parameters, constants and literals. Member data variables (not signals/ports) access in assertion leads to data race and therefore not supported. 
+Assertion expression can operate with signals, ports, template parameters, constants and literals. Non-constant member data variables (not signals/ports) access in assertion can lead to data races. Because of that only member data which has stable value after elaboration phase could be used in assertions. 
+
+Assertion expression can contain call of functions which have no parameters, have integral return type and consists of only return statement.
 
 There are several examples:
 ```cpp
@@ -146,7 +148,9 @@ SCT_ASSERT_THREAD(EXPR, EVENT);
 SCT_ASSERT_THREAD(LHS, TIME, RHS, EVENT);      
 ```
 
-These assertions can operate with local data variables and local/member constants. They also can operate with module member data variables which are modified in this process.
+These assertions can operate with local data variables and local/member constants. Non-constant member data variables (not signals/ports) access in assertion can lead to data races. Because of that only member data which has stable value after elaboration phase could be used in assertions.
+
+These assertions can contain calls of simple functions like assertions in module scope.
 
 Assertion in thread process can be placed in reset section (before first ```wait()```) or after reset section before main infinite loop. Assertions in main loop not supported. Assertions can be placed in ```if``` branch scopes, but this ```if``` must have statically evaluated condition. Variable condition of assertion should be considered in its antecedent (left) expression. 
 
