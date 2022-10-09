@@ -28,7 +28,7 @@ ICSC has several options, which can be specified as ```svc_target``` parameters:
 * ```INIT_RESET_LOCAL_VARS``` – initialize non-initialized clocked thread local variables declared in reset section with zero, that related to CPP data types only, SC data types always initialized with 0;
 * ```PORT_MAP_GENERATE``` - generate port map file and top module wrapper with flatten port arrays, port map file used for SC/SV mixed language simulation, top module wrapper used for logic synthesis tools which do not support unpacked port array in top module interface;
 * ```NO_SVA_GENERATE``` – do not generate SVA from immediate and temporal [SystemC 
-assertions](https://gitlab.devtools.intel.com/sctools/svcr/wikis/Assertions-in-SystemC), normally SVA are generated;
+assertions](../wiki/Assertions-in-SystemC), normally SVA are generated;
 * ```NO_REMOVE_EXTRA_CODE``` – do not remove unused variable and unused code in generated SV, normally such code is removed to improve readability.
 
 ICSC tool provides ```__SC_TOOL__``` define for input SystemC project translation. This define used in temporal assertions and other ICSC library modules to have different behavior for simulation and SV generation. ```__SC_TOOL__``` can also be used in project code to hide pieces of code which is not targeted for translation to SystemVerilog.
