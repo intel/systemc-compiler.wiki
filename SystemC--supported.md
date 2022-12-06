@@ -163,6 +163,7 @@ Supported data types conversion into SV. If type width in the current platform d
 | ------------------------- | ----------------- | ------------------------- |
 | sc_int<N>, sc_bigint<N>   | logic signed [N]  |  |
 | sc_uint<N>, sc_biguint<N> | logic [N]	        |  |
+| sc_bv<N>                  | logic [N]	        |  |
 | bool	                    | logic             |  |
 | char, signed char, int8_t | logic signed [8]  | ```const char*``` considered as string literal  |
 | unsigned char, uint8_t    | logic [8]         |  |
@@ -185,7 +186,7 @@ Literals up to 4096 symbols in given radix are supported. Literals with more tha
 * sc_fifo, sc_mutex, sc_semaphore, sc_buffer
 * sc_signal_resolved, sc_signal_rv
 * sc_inout
-* sc_logic , sc_lv , sc_bv, sc_bit
+* sc_logic , sc_lv , sc_bit
 * fixed-point types: sc_signed, sc_unsigned, sc_fix, sc_ufix, sc_fixed, sc_ufixed 
 * floating-point types: float, double
 * sc_export
