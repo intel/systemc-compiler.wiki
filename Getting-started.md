@@ -142,7 +142,8 @@ After installation there is the following folder structure:
    * lib64               -- tool compiled libraries
    * share               -- gdb and pretty-printers to show SystemC types 
    * CMakeLists.txt      -- CMake file for examples, tests and user designs
-   * README              -- build and run examples, tests and used designs description
+   * gdbinit-example.txt -- GDB configuration to be copied into ~/.gdbinit
+   * README              -- build and run examples, tests and used designs instruction
    * setenv.sh           -- set environment script for bash terminal  
 ```
 
@@ -240,6 +241,7 @@ target_include_directories(mydesign PUBLIC $ENV{ICSC_HOME}/examples/template)
 svc_target(mydesign ELAB_TOP tb.dut_inst)
 ```
  
+# Setup pretty-printers for SystemC types
 
-
+TBD
 
