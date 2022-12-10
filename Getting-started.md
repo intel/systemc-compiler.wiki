@@ -1,17 +1,19 @@
-This page explains building and installation of ICSC on any Linux OS. In the following description Ubuntu 20.04 is used, all operations are given for bash terminal.
+This page explains building and installation of ICSC on any Linux OS. In the following description Ubuntu 22.04 is used, all operations are done in ```bash``` terminal.
 
 ICSC is based on Clang/LLVM tool chain. It uses Google Protobuf library and patched SystemC library. Patched SystemC sources are uploaded into ICSC repository.   
 
 There are two ways to install ICSC: 
- * Installation with install.sh script
+ * Installation with ```install.sh``` script -- checked for SLES12, Ubuntu 22.04 and Ubuntu 20.04
  * Manual installation
 
 # Prepare to installation
 
 ICSC can be installed at any Linux OS with:
- * C++ compiler supports C++17, default Ubuntu C++ compiler is g++ 9.3.0 that works fine
- * CMake version 3.13 or later, default Ubuntu CMake version is 3.16
+ * Any C++ compiler supports C++17
+ * CMake version 3.13 or later
  * git to clone ICSC repository
+
+Default Ubuntu 20.04/22.04 C++ compiler is g++ 9.3.0/11.3.0 that works fine. Default Ubuntu 20.04/22.04 CMake version is 3.16/3.22 that works fine.
 
 Initial step before installation is to setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
 ```bash
@@ -43,7 +45,7 @@ After clone before installation there is the following folder structure:
 
 # Installation with install.sh
 
-The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```.
+The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```. 
 
 Open bash terminal and run ```icsc/install.sh``` from ```$ICSC_HOME``` folder:
 ```bash
@@ -59,6 +61,13 @@ $ export ICSC_HOME=/home/user/my_iscs_folder
 $ cd $ICSC_HOME
 $ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
 ```
+
+Release and debug mode for user design is supported with two version of SystemC library installed: 
+ * ```systemc.so``` for release mode,
+ * ```systemcd.so``` for debug mode. 
+
+Using debug mode allows to see SystemC channels and data type variables in debug session with ```gdb``` with the pretty-printers provided.
+
 
 # Manual installation
 
@@ -112,18 +121,16 @@ After installation there is the following folder structure:
 ```text
  $ICSC_HOME
    * bin                 -- binary utilities, can be removed
-   * build               -- build folder, can be removed
+   * build               -- build folder where examples, tests and user designs are built
+   * designs             -- folder for examples, tests and user designs with an design template
    * icsc                -- ICSC sources
         * build          -- build folder, can be removed        
         * cmake          -- CMake files
         * components     -- assertions, fifo and other library components
-        * designs        -- folder for user designs with an design template
         * doc            -- user guide latex and pdf files
-        * examples       -- a few illustrative examples 
         * sc_elab        -- elaborator sources 
         * sc_tool        -- ISCS sources  
         * systemc        -- patched SystemC 2.3.3 sources
-        * tests          -- unit tests 
         * .gitmodules    -- not intended to be used here, can be removed
         * CMakeLists.txt -- Cmake file for ICSC tool
         * LICENSE.txt    -- Apache 2.0 WITH LLVM exceptions license
@@ -133,7 +140,7 @@ After installation there is the following folder structure:
    * lib                 -- tool compiled libraries
    * libexec             -- can be removed
    * lib64               -- tool compiled libraries
-   * share               -- can be removed  
+   * share               -- gdb and pretty-printers to show SystemC types 
    * CMakeLists.txt      -- CMake file for examples, tests and user designs
    * README              -- build and run examples, tests and used designs description
    * setenv.sh           -- set environment script for bash terminal  
@@ -166,19 +173,20 @@ There are number of unit tests in ```tests``` sub-folder:
 $ cd $ICSC_HOME
 $ source setenv.sh                   # setup PATH and LD_LIBRARY_PATH
 $ cd build   
-$ cmake ../                          # prepare Makefiles 
-$ ctest -R DesignTargetName          # compile and run SV generation
+$ cmake ../                          # prepare Makefiles in Release mode
+$ ctest -R DesignTargetName          # compile and run SV generation for DesignTargetName
 ```
 where ```DesignTargetName``` is a target name in ```CMakeLists.txt```.
 
+For Debug mode use ```cmake ../ -DCMAKE_BUILD_TYPE=Debug```.
 
 ## Generate SV code for examples, tests and designs
 ```bash
 $ cd $ICSC_HOME
 $ source setenv.sh                   # setup PATH and LD_LIBRARY_PATH
 $ cd build   
-$ cmake ../                          # prepare Makefiles 
-$ ctest -j8                          # compile and run SV generation
+$ cmake ../                          # prepare Makefiles in Release mode
+$ ctest -j8                          # compile and run SV generation for all designs
 ```
 
 Generated SystemVerilog files are put into ```sv_out``` folders.
@@ -194,7 +202,7 @@ SystemC simulation for examples and tests can be run with:
 ```bash
 $ cd $ICSC_HOME
 $ mkdir build && cd build
-$ cmake ../                          # prepare Makefiles 
+$ cmake ../                          # prepare Makefiles in Release mode
 $ make counter                       # compile SystemC simulation for counter example
 $ cd examples/counter                # go to counter example folder
 $ ./counter                          # run SystemC simulation 
@@ -204,8 +212,8 @@ $ ./counter                          # run SystemC simulation
 
 To run ICSC for custom design it needs to create a CMakeList.txt file for the project. SystemVeriog generation is performed with ```svc_target``` function call. ```svc_target``` is CMake function defined in ```$ICSC_HOME/lib64/cmake/SVC/svc_target.cmake```. 
 
-The custom design can be placed into ```$ICSC_HOME/icsc/designs``` folder. 
-There is an empty design template ```$ICSC_HOME/icsc/designs/template```. This design template contains ```example.cpp``` and ```dut.h``` files. 
+The custom design can be placed into ```$ICSC_HOME/designs``` folder. 
+There is an empty design template ```$ICSC_HOME/designs/template```. This design template contains ```example.cpp``` and ```dut.h``` files. 
 In the design template top module is specified as  variable name ```dut_inst``` which is instantiated in module ```tb```, so full SystemC name is ```tb.dut_inst```.
 
 ```cpp
