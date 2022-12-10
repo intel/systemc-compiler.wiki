@@ -25,7 +25,7 @@ ICSC is focused on productivity of design engineers with multiple features and a
 
 ICSC is based on Clang/LLVM frontend and can be installed at most Linux OS. 
 
-An instruction how to build and run ISCS at Ubuntu 20.04 is given at [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started). 
+An instruction how to build and run ISCS at Ubuntu 20.04/22.04 is given at [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started). 
 
 ## SystemC resources
 
