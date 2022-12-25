@@ -55,6 +55,11 @@ $ cd $ICSC_HOME
 $ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
 ```
 
+The ```install.sh``` has an option ```gdb``` to download and build ```gdb 11.2``` with ```Python3``` which required for SystemC pretty printers. If system default ```gdb``` does not work with pretty printers well, this option could be used:
+```bash
+$ icsc/install.sh gdb     -- run install with gdb build
+```
+
 Before using the installed tool in a new terminal it needs to run ```setenv.sh```:
 ```bash
 $ export ICSC_HOME=/home/user/my_iscs_folder     
