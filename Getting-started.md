@@ -246,7 +246,9 @@ target_include_directories(mydesign PUBLIC $ENV{ICSC_HOME}/examples/template)
 svc_target(mydesign ELAB_TOP tb.dut_inst)
 ```
  
-# Pretty-printers for SystemC types
+# Pretty printers for SystemC types
 
-GDB configuration installed: icsc/gdbinit-example.txt ~/.gdbinit
+The pretty printers for ```gdb``` support SystemC integer types, ```sc_signal```, ```sc_in```, ```sc_out```, ```sc_inout``` and ```sc_vector```. The printers can be used in ```gdb``` command line as well as in C++ IDE. These printers require ```gdb``` built with ```Python 3``` which can be provided by ```install.sh``` script.
+
+To setup the pretty printers it needs to copy GDB configuration from ```icsc/gdbinit-example.txt``` into ```~/.gdbinit```.
 
