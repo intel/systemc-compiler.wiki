@@ -214,7 +214,7 @@ $ cd examples/counter                # go to counter example folder
 $ ./counter                          # run SystemC simulation 
 ```
 
-# Run tool for custom design
+# How to add your design
 
 To run ICSC for custom design it needs to create a CMakeList.txt file for the project. SystemVeriog generation is performed with ```svc_target``` function call. ```svc_target``` is CMake function defined in ```$ICSC_HOME/lib64/cmake/SVC/svc_target.cmake```. 
 
