@@ -55,7 +55,7 @@ $ cd $ICSC_HOME
 $ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
 ```
 
-The ```install.sh``` has an option ```gdb``` to download and build ```gdb 11.2``` with ```Python3``` which required for SystemC pretty printers. If system default ```gdb``` does not work with pretty printers well, this option could be used:
+The ```install.sh``` has an option ```gdb``` to download and build ```gdb 11.2``` with ```Python3``` which required for [SystemC pretty printers](https://github.com/intel/systemc-compiler/wiki/Getting-started#setup-pretty-printers-for-systemc-types). If system default ```gdb``` does not work with pretty printers well, this option could be used:
 ```bash
 $ icsc/install.sh gdb     -- run install with gdb build
 ```
@@ -246,7 +246,7 @@ target_include_directories(mydesign PUBLIC $ENV{ICSC_HOME}/examples/template)
 svc_target(mydesign ELAB_TOP tb.dut_inst)
 ```
  
-# Setup pretty-printers for SystemC types
+# Pretty-printers for SystemC types
 
 TBD
 
