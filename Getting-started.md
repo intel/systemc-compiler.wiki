@@ -248,5 +248,5 @@ svc_target(mydesign ELAB_TOP tb.dut_inst)
  
 # Pretty-printers for SystemC types
 
-TBD
+GDB configuration installed: icsc/gdbinit-example.txt ~/.gdbinit
 
