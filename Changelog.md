@@ -1,5 +1,5 @@
 ### Version 1.5.0 (Dec`22)
-   * Record type in signal/port supported
+   * ```class```/```struct``` type in ```sc_signal```/```sc_in```/```sc_out``` supported
    * Temporal assertions updated with stable/rise/fell
    * Pretty printers for SystemC type support in ```gdb``` added
 
