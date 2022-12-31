@@ -18,23 +18,33 @@ This page describes how various features of SystemC and C++ are supported by ICS
 
 ## Process code requirements (Methods and threads)
 1. Module is C++ class or structure inherits ```sc_module```. Module can have data members, signal/port members, and module/modular interface/record members. Module can have method and clocked thread processes. Module can have process functions as well as other member functions.
+
 1. Modular interface is module which inherits ```sc_interface```. Modular interface has all module features, but in generated SV it is flattened into its parent module. That gives more flexibility in using modular interface, including access its members and call member functions from parent module and peer modular interfaces.
+
 1. Any module/modular interface must have at least one constructor. Module/modular interface constructor must have ```sc_module_name``` parameter which can be passed to ```sc_module``` inheritor or just not used. Module/modular interface constructor can contains arbitrary C++ code. 
 
 1. Record is C++ (template)class/structure which is not SystemC module or modular interface. Record can be member of module/modular interface as well as local variables in process functions. Records intended to represent set of plain data fields.
 
-1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer or array members. Record cannot have copy/move constructors and any operators. Record to record assignment not supported yet (will be supported in 2022).
+1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have members of C++/SC data types. Record cannot have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer members. Record can have array members of C++/SC data types. Record cannot have array members of record. Record cannot have non-default copy/move constructors and operators.
 
-1. Record can have constructor, field in-place initialization and initializer list.  Record constructor can contain function calls. Record field in-place initialization and constructor initializer list cannot contain function calls.
+1. Record can have constructor, field in-place initialization and initializer list. Record constructor can contain function calls. Record field in-place initialization and constructor initializer list cannot contain function calls.
 
-1. Record can have multiple base classes. Record base class cannot have constructor body (constructor body should be empty), but can have initialization list and in-place initializations. Virtual functions in records not supported.
+1. Record can have one or multiple base classes. Record base class cannot have constructor body (constructor body should be empty), but can have initialization list and in-place initialization. Virtual functions in records are not supported.
+
+1. Signal/port can have record as its data type (0). Such record should have ```operator ==()```, ```operator <<()``` and ```sc_trace()``` implemented.
 
 1. There is one top module in design. Top module can contains module instances as well as other fields. All instances are module fields, no global/namespace variables supported. Global/namespace constants supported.
+
 1. Module/modular interface/record non-static data members and static constant data members supported. No static non-constant data members allowed. 
+
 1. Module/modular interface/record static and non-static functions supported. Global/namespace functions supported. Recursive functions not supported. 
+
 1. Module/modular interface can contains thread and method processes. There are thread processes created with ```SC_THREAD``` and ```SC_CTHREAD``` to implement sequential logic. ```SC_THREAD``` must be sensitive to clock edge and optionally to reset(s). ```SC_CTHREAD``` must have clock edge as its second parameter. 
+
 1. A thread process supports multiple asynchronous and synchronous resets as well as no reset. ```async_reset_signal_is``` and ```reset_signal_is``` can be used with any combination and any active level (1 or 0) .
+
 1. There is method process created with ```SC_METHOD``` to implement combinational logic. ```SC_METHOD``` can be sensitive to reset signal, but not to clock (In the future, this feature will be supported, but now ```SC_METHOD``` cannot be used for sequential logic).
+
 1. ```SC_METHOD``` must have all the signals/ports which are read in its body in the  sensitivity list. Method process without sensitivity list (empty sensitivity) is a special case. Such a method typically contains signal/port initialization with constant value (1). 
 1. ```SC_METHOD``` cannot read signal/port which is modified in this process. Violation of this rule leads to incorrect ```always_comb``` in generated SV. 
 1. C++ types ```bool```, ```char```, ```short```, ```int```, ```long int``` and ```long long int``` and their unsigned versions supported. SystemC data types ```sc_int```, ```sc_uint```, ```sc_bigint```, ```sc_biguint``` supported. 
@@ -49,10 +59,10 @@ This page describes how various features of SystemC and C++ are supported by ICS
 1. Function can have parameters and returned value. Function can have local variable of non-signal/non-port type. Local variables can be non-static or constant static. No static non-constant local variables allowed. 
 1. Function parameters can be passed by value, by reference, and by pointer, including pointer to channel. Constant reference parameter argument can be literal of the corresponding type.
 Function can return result by value only. Return by reference or by  pointer not supported. Function with return type ```void``` can use ```return``` statement without argument. 
-1. Record can be passed to function by value as well as by reference/constant reference, such record must have trivial copy constructor. Record can be returned from function by value, such record must have trivial copy constructor. Module or modular interface cannot be passed to or returned from function.
+1. Record can be passed to function by value as well as by reference/constant reference. Record can be returned from function by value. Module or modular interface cannot be passed to or returned from function.
 1. Function with multiple ```return``` supported. Function ```return``` statement(s) is replaced with function result to variable assignment in SV code.  That leads to a function must have no code after ```return```. In particular, ```return``` statement in loop is not supported.  Function with return type void can have ```return``` statement(s) without argument. For ```return``` statement without argument no code is generated.
 1. Module member function can access this module fields and call functions. 
-1. Module member function can access another modular interface instance members. The accessed modular interface must be either child of the module or both of them must be modular interfaces instantiated in the same parent module. The accessed modular interface is flatten in its parent module.
+1. Module member function can access a modular interface instance members. The accessed modular interface must be either child of the module or both of them must be modular interfaces instantiated in the same parent module. The accessed modular interface is flatten in its parent module.
 Access to modular interface members allowed through a port interface (```sc_port<IF>```) or through a pointer to the modular interface. Pointer to modular interface supported in its parent module. Pointer to modular interface from another modular interface not supported yet.
 1. Virtual functions supported. Function overload and hide function in child class supported.  
 1. Conditions of ```if```, ```?```, ```for```, ```while```, ```do...while``` should be expression without side effects. Complex conditions with ```||```, ```&&```, ```!``` and brackets supported. If left part of logical expressions with ```||``` and ```&&``` evaluated as constant, right part code is not generated. That allows to check pointer is not null and do the pointer de-reference it in the condition expression. ```if``` and ```?``` conditions, including complex conditions, can contain function call without side effects and without ```wait()``` (5). ```for```, ```while```, ```do...while``` conditions cannot have any function call.
@@ -62,14 +72,14 @@ Access to modular interface members allowed through a port interface (```sc_port
      *  Initialization section can have simple variable initialization or assignment only, cannot have function call. 
      *  Condition section can have one comparison operator for the loop variable, cannot have function call. 
      *  Increment section can have increment or decrement of the loop variable, cannot have function call.
-1. An empty loop is removed by default. There is no issue with loop condition as it cannot contain any side effects. There can be issue with the removed loop counter,  if it declared outside and used after the loop. To avoid empty loops/```if```/```switch``` removing ```NO_REMOVE_EXTRA_CODE``` option should be used (see details at [Tool options](../wiki/Tool-options-and-defines)).
+1. An empty loop is removed by default. There is no issue with loop condition as it cannot contain any side effects. There can be issue with the removed loop counter,  if it declared outside and used after the loop. To avoid empty loops/```if```/```switch``` removing ```NO_REMOVE_EXTRA_CODE``` option should be used (see details at [Tool options](https://gitlab.devtools.intel.com/sctools/svcr/-/wikis/Run-SVC-tool)).
 1. Arrays are supported as module members and function local variables. Multidimensional arrays supported. Array of variables, array of constants and  array of static constants supported. Array of non-constant pointers supported. Array of constant pointers not supported yet. Array of signals/ports supported. Array of signal/port pointers supported.
 1. Array in-place initialization supported. Array initialization by zeros with empty brackets ```{}``` supported (7).
 1. Array of modules supported. Array of pointers to module/modular interface supported. In array of module/modular interface pointers all elements must be the same class (virtual functions analyzed for the first element only). Array of modular interfaces not supported, use ```sc_vector``` instead. Array of port interfaces (```sc_port<IF>```) not supported. 
-1. Array of records supported. Array of pointers to record supported. In array of base class pointers all elements must be the same class (virtual functions analyzed for the first element only). Record which is element of an array must have empty constructor and no member initialization.
+1. Array of records supported. Array of pointers to record is not supported. In array of base class pointers all elements must be the same class (virtual functions analyzed for the first element only). Record which is element of an array must have empty constructor and no member initialization.
 1. Array of any pointers, including record/modular interface pointers, must be homogeneous: 
     * all elements must be ```nullptr``` or created with operator ```new```, no pointers to existing objects allowed,
-    * all modular interface/record, pointed by array elements, must have the same process code and member function code (9).
+    * all modular interface/record, pointed by array elements, must have the same process code and member function code (8).
 1. Record/modular interface in array cannot have members of array of pointers, array of port interfaces, and array of record/modular interface. Such record/modular interface can have non-pointer member and arrays of data and ports/signals.
 1. Array of record cannot be accessed at index which is the same array element, for example: ```a[a[i].m].m;``` -– not supported, ```a[b[i].n].m``` –- supported.
 1. Array and array of pointers, including array of signals/ports, can be passed into function. Multidimensional array also can be passed into function.
@@ -79,7 +89,7 @@ Access to modular interface members allowed through a port interface (```sc_port
 1. Uninitialized local variable of SystemC data type (```sc_uint```, ```sc_biguint```, ...) has got zero value in generated code as it got in the default constructor.
 1. Non-constant module fields cannot be initialized in constructor or in place. After elaboration phase non-constant fields have unknown value. They need to be initialized in reset section of a process. 
 
-1. Module member constants can be initialized in place, in module constructor initialization list and in ```before_end_of_elaboration``` callback (8). Such constants are translated into ```localparam``` in SV. 
+1. Module member constants can be initialized in place, in module constructor initialization list and in ```before_end_of_elaboration``` callback (9). Such constants are translated into ```localparam``` in SV. 
 Member constants of any integral type should be 64 bit or less (stored in uint64/int64 field). Such constants with more than 64 bit has unknown value after elaboration, therefore error is reported.
 Local constants in process function are translated to SV local variables. Such constants can be more than 64bit.
 
@@ -88,6 +98,19 @@ Local constants in process function are translated to SV local variables. Such c
 1. Explicit type cast can be used to change width or/and signness of the variable, literal or expression. Multiple casts for one object are supported. Type cast to change unsigned object to signed is supported in binary, unary and compound operations. In other operations type cast to signed as well as all type casts to unsigned are ignored. That prohibits to cast negative value to unsigned and cast unsigned with set high bit to signed negative. 
 
 1. Dead code is eliminated from analysis and SV generation. Dead code is determined by evaluating condition based on compilation time constants (static constant and constexpr supported).  Dead code determination does not use loop counters and other variables even they can be evaluated as constant.  Accessing not allocated object and arrays in dead code and only in dead code allowed. Accessing not allocated objects under non dead code or dead code which cannot be evaluated in described manner is prohibited and leads to synthesis error.
+
+(0) Signal/port with record example:
+```cpp
+struct Simple {
+   bool a;
+   sc_uint<10> b;
+};
+sc_signal<Simple> sig{"sig"};
+...
+Simple s = sig.read();
+sig.write(s);
+bool a = sig.read().a;
+```
 
 (1) In ```SC_METHOD``` without sensitivity list local variable can be declared and used to store intermediate results. Module variable initialization can be done in such method process, but not recommended as can lead to concurrent assignment to the variable. Ternary operator (?) with arbitrary condition could be used. ```if``` statement with statically evaluated condition could be used. Read port/signal in such method is supported, but not recommended as can lead to different behavior in SystemVerilog vs SystemC (in SystemC process not activated if signal is changed). Loops and other control flow statements cannot be used here. In the SV one or more assign statements are generated for such method. 
 
@@ -155,17 +178,18 @@ void before_end_of_elaboration() override {
 }
 ```
 
+
 ## Supported C++ and SystemC types
 
-Supported data types conversion into SV. If type width in the current platform differs from specified by SC synthesizable standard, warning is reported. ```long``` and ```unsigned long``` translated into 32bit or 64bit SV type depends on current platform. 
+Supported types conversion into SV
  
 | C++/SC type               | SV type           | SC synthesizable standard |
 | ------------------------- | ----------------- | ------------------------- |
 | sc_int<N>, sc_bigint<N>   | logic signed [N]  |  |
 | sc_uint<N>, sc_biguint<N> | logic [N]	        |  |
-| sc_bv<N>                  | logic [N]	        |  |
+| sc_bv<N>                  | logic [N]         |  |
 | bool	                    | logic             |  |
-| char, signed char, int8_t | logic signed [8]  | ```const char*``` considered as string literal  |
+| char, signed char, int8_t | logic signed [8]  | ```const char*``` considered as string literal |
 | unsigned char, uint8_t    | logic [8]         |  |
 | short, int16_t            | logic signed [16] |  |
 | unsigned short, uint16_t  | logic [16]        |  |
@@ -178,6 +202,8 @@ Supported data types conversion into SV. If type width in the current platform d
 | __uint128_t               | logic [128 ]      |   |
 | __int128_t                | logic signed [128] |  |
 
+As long and unsigned long always generated as logic 64bit, only 64bit platforms are supported.
+
 ### Literals
 Literals up to 4096 symbols in given radix are supported. Literals with more than 64bit can be provided as ```string``` or ```const char*``` literal or constant variable. 
 
@@ -186,7 +212,7 @@ Literals up to 4096 symbols in given radix are supported. Literals with more tha
 * sc_fifo, sc_mutex, sc_semaphore, sc_buffer
 * sc_signal_resolved, sc_signal_rv
 * sc_inout
-* sc_logic , sc_lv , sc_bit
+* sc_logic , sc_lv, sc_bit
 * fixed-point types: sc_signed, sc_unsigned, sc_fix, sc_ufix, sc_fixed, sc_ufixed 
 * floating-point types: float, double
 * sc_export
@@ -235,4 +261,3 @@ SC_MODULE(top) {
    sc_signal<int>* signals = new sc_signal <int>[10];  // OK, array of sc_objects 
 };
 ```
-
