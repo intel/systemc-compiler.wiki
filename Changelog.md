@@ -1,3 +1,12 @@
+### Version 1.5.0 (Dec`22)
+   * Record type in signal/port supported
+   * Temporal assertions updated with stable/rise/fell
+   * Pretty printers for SystemC type support in ```gdb``` added
+
+### Version 1.4.28 (Jun`22)
+   * ```sc_bv``` supported
+   * string literals supported, intended to introduce >64bit integer literals
+
 ### Version 1.4.22 (May`22)
    * Inner record supported, array in record supported
    * Record with base class supported, multiple inheritance supported
@@ -5,7 +14,7 @@
    * Constant member ```std::vector``` supported
 
 ### Version 1.4.16 (Mar`22)
-   * Generate localparam for non-modifed member variables 
+   * Generate ```localparam``` for non-modifed member variables 
    * Global constant in MIF fixed
 
 ### Version 1.4.11 (Dec`21) 
@@ -17,4 +26,7 @@
 ### Version 1.4.5 (Oct`21)
 * Clang/LLVM updated to 12.0.1
 * Signed arithmetic fixed
+
+
+
 
