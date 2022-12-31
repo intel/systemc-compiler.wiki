@@ -8,7 +8,7 @@
    * string literals supported, intended to introduce >64bit integer literals
 
 ### Version 1.4.22 (May`22)
-   * Inner record supported, array in record supported
+   * Array in record supported
    * Record with base class supported, multiple inheritance supported
    * Variable, constant and static constant member ```std:array``` supported 
    * Constant member ```std::vector``` supported
