@@ -111,6 +111,8 @@ $ make install
 
 ## Building and installing ICSC
 
+For release build use ```-fno-tree-vectorize``` to avoid bug in ```g++ 10.x``` and ```g++ 11.x```. This is specified in the project ```CMakeLists.txt```.
+
 ```bash
 $ cd $ICSC_HOME/icsc
 $ mkdir build && cd build
