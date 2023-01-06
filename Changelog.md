@@ -1,3 +1,6 @@
+### Version 1.5.1 (Jan`23)
+   * New ```sct_fifo``` with functional interface, optional pipelining and other features added. See details at https://github.com/intel/systemc-compiler/wiki/Common-SystemC-Library#fifo 
+
 ### Version 1.5.0 (Dec`22)
    * ```class```/```struct``` type in ```sc_signal```/```sc_in```/```sc_out``` supported
    * Temporal assertions updated with stable/rise/fell
