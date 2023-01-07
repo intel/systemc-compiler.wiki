@@ -2,7 +2,7 @@
 
 Common SystemC Library has three parts:
 * Communication channels
-* Integer types and common functions
+* Integer types and utility functions
 * [Immediate and temporal assertions](https://github.com/intel/systemc-compiler/wiki/Assertions-in-SystemC)
 
 
