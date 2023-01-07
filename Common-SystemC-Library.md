@@ -1,14 +1,14 @@
 **Common SystemC Library** consists of types, modules and functions which could be used in designs and testbench code. All the components are synthesizable with Intel Compiler for SystemC. 
 
 Common SystemC Library has three parts:
-* Inter-process and inter-module communication channels
+* Communication channels
 * Integer types and common functions
-* Immediate and temporal assertions synthesizable into SVA
+* [Immediate and temporal assertions](https://github.com/intel/systemc-compiler/wiki/Assertions-in-SystemC)
 
 
-# Inter-process and inter-module communication channels
+# Communication channels
 
-Common SystemC Library contains nine main channels in the library.
+Common SystemC Library contains nine main communication channels for inter-process and inter-module interations.
 
 ![image](https://user-images.githubusercontent.com/69210527/211165080-e5f0041e-687b-4c5e-96d7-22d4094912f0.png)
 
@@ -93,7 +93,7 @@ The FIFO can be used for inter-process communication between processes in the sa
 
 ![image](https://user-images.githubusercontent.com/69210527/210897516-5fdb7d2a-fbbd-42db-bbca-ec2607d75345.png)
 
-The FIFO implements ```sct_fifo_if```. FIFO has size template parameter which could be 0 or positive. Zero-size FIFO is a special case intended to communication with always ready target process (process which gets from the FIFO).
+The FIFO implements ```sct_fifo_if```. FIFO has size template parameter which is a positive number. 
 ```cpp
 template<
     class T, 
@@ -139,16 +139,17 @@ Minimal FIFO size to provide full throughput depends on process types and reques
 
 ### Using FIFO for inter-process communication
 
-FIFO should be used for processes communication instead of set of signals. FIFO has only one writer and one reader process, in comparison with ```sct_signal``` which could be read in multiple processes. For 1:N communication array or ```sc_vector``` of FIFOs should be used.
+FIFO could be used for processes communication instead of set of signals. FIFO has only one writer and one reader process, in comparison with ```sc_signal``` which could be read in multiple processes. For 1:N communication array or ```sc_vector``` of FIFOs could be used.
 
 ```cpp
 struct Top : public sc_module {
     sct_fifo<T, 2>      fifo{"fifo", 1};     // Pipelining register for request
+
     explicit Top(const sc_module_name& name) : sc_module(name) {
         fifo.clk_nrst(clk, nrst);
-        SC_THREAD(producerProc); sensitive << fifo.PUT;   // Process puts to FIFO
+        SC_CTHREAD(producerProc, clk.pos); sensitive << fifo.PUT; // Process puts to FIFO
         async_reset_signal_is(nrst, 0);
-        SC_METHOD(consumerProc); sensitive << fifo.GET;   // Process gets from FIFO   
+        SC_METHOD(consumerProc); sensitive << fifo.GET; // Process gets from FIFO   
     } 
 }
 
@@ -178,9 +179,10 @@ struct Top : public sc_module {
     sc_in<bool>         clk{"clk"};
     sc_in<bool>         nrst{"nrst"};
     sct_fifo<T, 5>      fifo{"fifo"};
+
     explicit Top(const sc_module_name& name) : sc_module(name) {
         fifo.clk_nrst(clk, nrst);
-        SC_THREAD(storeProc); sensitive << fifo;  // Process puts and gets to FIFO
+        SC_CTHREAD(storeProc, clk.pos()); sensitive << fifo;  // Process puts and gets to FIFO
         async_reset_signal_is(nrst, 0);
     }
 }
@@ -219,3 +221,14 @@ sct_uint<12> a = sct_zeros<12>;
 sct_uint<66> b = sct_ones<66>;
 auto c  = sct_zeros<90>;
 ```
+
+## Utility functions
+
+* ```sct_log2<X> / sct_floor_log2<X>``` compile-time floor(log2(X)) value, e.g. sct_log2<1> == 0, sct_log2<2> == 1, sct_log2<3> == 1, sct_log2<4> == 2
+* ```sct_ceil_log2<X>``` compile-time ceil(log2(X)) value, e.g. sct_ceil_log2<1> == 0, sct_ceil_log2<2> == 1, sct_ceil_log2<3> == 2, sct_ceil_log2<4> == 2
+* ```sct_nbits<X>``` number of bits needed to store the value X: zero if X is zero; otherwise 1 + floor(log2(X)). E.g. sct_nbits<0> == 0, sct_nbits<1> == 1, sct_nbits<2> == 2, sct_nbits<3> == 2, sct_nbits<4> == 3
+* ```sct_addrbits<N>``` address/index width for N elements, same as ceil(log2(N)). E.g. sct_addrbits<0> == 0, sct_addrbits<1> == 0, sct_addrbits<2> == 1, sct_addrbits<3> == 2, sct_addrbits<4> == 2
+* ```sct_addrbits1<N>``` address/index width for N elements, same as sct_addrbits<N> but not less than one. E.g. sct_addrbits1<0> == 1, sct_addrbits1<1> == 1, sct_addrbits1<2> == 1, sct_addrbits1<3> == 2, sct_addrbits1<4> == 2
+* ```sct_is_pow2<X>``` checks if a number X is power of 2, numbers 0 and 1 considered as power of 2. E.g. sct_is_pow2<0> == 1, sct_is_pow2<1> == 1, sct_is_pow2<8> == 1, sct_is_pow2<9> == 0
+* ```sct_next_pow2<X>``` returns power of 2 number greater than X. E.g. sct_next_pow2<0> == 1, sct_next_pow2<1> == 2, sct_next_pow2<5> == 8, sct_is_pow2<8> == 16
+
