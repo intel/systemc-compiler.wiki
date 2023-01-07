@@ -1,4 +1,25 @@
-Common SystemC Library consists of types, modules and functions which could be used in designs and testbench code. All the components are synthesizable with Intel Compiler for SystemC.
+**Common SystemC Library** consists of types, modules and functions which could be used in designs and testbench code. All the components are synthesizable with Intel Compiler for SystemC. 
+
+Common SystemC Library has three parts:
+* Inter-process and inter-module communication channels
+* Integer types and common functions
+* Immediate and temporal assertions synthesizable into SVA
+
+
+# Inter-process and inter-module communication channels
+
+Common SystemC Library contains nine main channels in the library.
+
+![image](https://user-images.githubusercontent.com/69210527/211165080-e5f0041e-687b-4c5e-96d7-22d4094912f0.png)
+
+Target and Initiator are intended to connect two SC modules with 1:1 connection. Multi-target and Multi-initiator modules provides 1:N connection to connect multiple SC modules. FIFO is intended to connect two processes in the same module or to serve as a buffer for one process.
+On-die port represents any external port to connect SC design to other IPs or fabric. Memory represents any kinds of on-chip SRAM, RF or ROM memory. Register is used to add state for METHOD process. The common use cases of the modules are given in the picture below.
+
+![image](https://user-images.githubusercontent.com/69210527/211165090-8decc644-5ea9-4ba8-a4dd-3d54c9e3965b.png)
+
+The Single Source modules work in two modes: RTL and TLM. RTL mode intended for hardware synthesis. In RTL mode the modules provide cycle accurate simulation. TLM (Transaction Level Modelling) mode provide fast simulation, intended for virtual prototyping. In TLM mode the modules provide approximate time simulation, there is no clock. Simulation is request-driven, executed in ordered delta-cycles (DC).
+
+**Currently only FIFO channel in RTL mode is available under open source license.** 
 
 ## Library defines
 
