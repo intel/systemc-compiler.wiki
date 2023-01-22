@@ -2,9 +2,12 @@ This page explains building and installation of ICSC on any Linux OS. In the fol
 
 ICSC is based on Clang/LLVM tool chain. It uses Google Protobuf library and patched SystemC library. Patched SystemC sources are uploaded into ICSC repository.   
 
-There are two ways to install ICSC: 
+There are two ways to first install ICSC: 
  * Installation with ```install.sh``` script -- checked for SLES12, Ubuntu 22.04 and Ubuntu 20.04
  * Manual installation
+
+To rebuild and install ICSC after update (```git pull```):
+ * Rebuild script ```install_icsc.sh``` 
 
 # Prepare to installation
 
@@ -26,45 +29,47 @@ After clone before installation there is the following folder structure:
 ```text
  $ICSC_HOME
    * icsc      
-        * cmake          -- CMake files
-        * components     -- assertions, fifo and other library components
-        * designs        -- folder for user designs with an design template
-        * doc            -- user guide latex and pdf files
-        * examples       -- a few illustrative examples 
-        * sc_elab        -- elaborator sources 
-        * sc_tool        -- ISCS sources  
-        * systemc        -- patched SystemC 2.3.3 sources
-        * tests          -- unit tests 
-        * .gitmodules    -- not intended to be used here, can be removed
-        * CMakeLists.txt -- Cmake file for ICSC tool
-        * LICENSE.txt    -- Apache 2.0 WITH LLVM exceptions license
-        * README.md      -- Tool description
-        * install.sh     -- Installation script
+        * cmake           -- CMake files
+        * components      -- assertions, fifo and other library components
+        * designs         -- folder for user designs with an design template
+        * doc             -- user guide latex and pdf files
+        * examples        -- a few illustrative examples 
+        * sc_elab         -- elaborator sources 
+        * sc_tool         -- ISCS sources  
+        * systemc         -- patched SystemC 2.3.3 sources
+        * tests           -- unit tests 
+        * .gitmodules     -- not intended to be used here, can be removed
+        * CMakeLists.txt  -- Cmake file for ICSC tool
+        * LICENSE.txt     -- Apache 2.0 WITH LLVM exceptions license
+        * README.md       -- Tool description
+        * install.sh      -- Installation script
+        * install_icsc.sh -- Rebuild script after update from the repository
 ```
 
 
-# Installation with install.sh
+# First installation with install.sh
 
-The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```. 
+The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```. ```install_icsc.sh``` does download, build and installation Protobuf, Clang/LLVM, gdb (optional), after that it does build and installation of ICSC in release and debug modes. All the includes and libraries are installed into folder specified with ```$ICSC_HOME``` environment variable, which should be set up before. 
 
 Open bash terminal and run ```icsc/install.sh``` from ```$ICSC_HOME``` folder:
 ```bash
+$ export ICSC_HOME=/home/user/iscs  ## set $ICSC_HOME to a local folder
+$ cd $ICSC_HOME           
+$ icsc/install.sh                   ## download and install all required components
 $ cd $ICSC_HOME
-$ icsc/install.sh         -- download and install all required components
-$ cd $ICSC_HOME
-$ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
+$ source setenv.sh                  ## setup PATH and LD_LIBRARY_PATH
 ```
 
 The ```install.sh``` has an option ```gdb``` to download and build ```gdb 11.2``` with ```Python3``` which required for [SystemC pretty printers](https://github.com/intel/systemc-compiler/wiki/Getting-started#pretty-printers-for-systemc-types). If system default ```gdb``` does not work with pretty printers well, this option could be used:
 ```bash
-$ icsc/install.sh gdb     -- run install with gdb build
+$ icsc/install.sh gdb               ## run install with gdb build
 ```
 
 Before using the installed tool in a new terminal it needs to run ```setenv.sh```:
 ```bash
-$ export ICSC_HOME=/home/user/my_iscs_folder     
+$ export ICSC_HOME=/home/user/iscs
 $ cd $ICSC_HOME
-$ source setenv.sh        -- setup PATH and LD_LIBRARY_PATH
+$ source setenv.sh                  ## setup PATH and LD_LIBRARY_PATH
 ```
 
 Release and debug mode for user design is supported with two version of SystemC library installed: 
@@ -73,6 +78,13 @@ Release and debug mode for user design is supported with two version of SystemC 
 
 Using debug mode allows to see SystemC channels and data type variables in debug session with ```gdb``` with the pretty-printers provided.
 
+# Rebuild and installation after update
+
+To rebuild and install ICSC after update in the folder where it already installed:
+ * ```install_icsc.sh``` could be used instead of  ```instal.sh```. 
+
+```install_icsc.sh``` does build ICSC libraries and installation in ```$ICSC_HOME``` folder.
+It works faster than ```install.sh``` which additionally does build and installation of all the dependencies.
 
 # Manual installation
 
