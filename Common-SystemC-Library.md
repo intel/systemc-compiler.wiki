@@ -205,10 +205,10 @@ void storeProc() {
 ## Integer types ```sct_int``` and ```sct_uint```
 
 The bit-accurate integer types which support any number of bits:
-* ```sct_int<N>``` is signed integer with N bits
-* ```sct_uint<N>``` is unsigned integer with N bits
+* ```sct_int<N>``` is signed integer with N bits, where N is zero or positive 
+* ```sct_uint<N>``` is unsigned integer with N bits, where N is zero or positive 
 
-SystemC contains ```sc_int```/```sc_uint``` integer types which are limited to 64 bit. Also SystemC contains ```sc_bigint```/```sc_biguint``` which can be more than 64bits , but are slow in simulation. Also all these integer types do not support 0 width.
+SystemC contains ```sc_int```/```sc_uint``` integer types which are limited to 64 bit. Also SystemC contains ```sc_bigint```/```sc_biguint``` which can be more than 64bits, but are slow in simulation. Also all these integer types do not support 0 width.
 ```sct_int``` and ```sct_uint``` automatically substitute ```sc_int```/```sc_bigint```(```sc_uint```/```sc_biguint```) depends on bit width. These types are implemented in ```sct_sel_types.h```.
 
 To initialize a variable of ```sct_uint``` type with all bits 0 or 1 there are special templates: 
@@ -221,6 +221,23 @@ sct_uint<12> a = sct_zeros<12>;
 sct_uint<66> b = sct_ones<66>;
 auto c  = sct_zeros<90>;
 ```
+
+### Zero width integer types
+
+Zero width integer types ```sct_int<0>``` and ```sct_uint<0>``` intendent to represent optional variables, signals, ports and record fields. In the generated SV such variables are not declared, assignment to such variable is not generated, using such variable as RValue replaced with ```0```. The same works for zero width signals, ports and record fields.
+
+```cpp
+template <unsigned N>
+struct MyModule : public sc_module {
+  sct_uint<N> optVar;
+  sc_in<sct_uint<N>> optInPort{"optInPort"};
+  sc_signal<sct_uint<N>> optSig{"optSig"};
+  struct Rec {
+     sct_uint<N> optField;     
+  };
+}
+```
+
 
 ## Utility functions
 
