@@ -185,11 +185,11 @@ Supported types conversion into SV
  
 | C++/SC type               | SV type           | SC synthesizable standard |
 | ------------------------- | ----------------- | ------------------------- |
-| sct_uint<N>               | logic signed [N]  | nothing if N = 0  |
-| sct_int<N>                | logic signed [N]  | nothing if N = 0  |
-| sc_int<N>, sc_bigint<N>   | logic signed [N]  |  |
-| sc_uint<N>, sc_biguint<N> | logic [N]	        |  |
-| sc_bv<N>                  | logic [N]         |  |
+| ```sct_uint<N>```         | logic signed [N]  | nothing if N = 0  |
+| ```sct_int<N>```          | logic signed [N]  | nothing if N = 0  |
+| ```sc_int<N>```, ```sc_bigint<N>```   | logic signed [N]  |  |
+| ```sc_uint<N>```, ```sc_biguint<N>``` | logic [N]	        |  |
+| ```sc_bv<N>```                        | logic [N]         |  |
 | bool	                    | logic             |  |
 | char, signed char, int8_t | logic signed [8]  | ```const char*``` considered as string literal |
 | unsigned char, uint8_t    | logic [8]         |  |
