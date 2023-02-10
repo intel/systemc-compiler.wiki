@@ -83,6 +83,13 @@ Using debug mode allows to see SystemC channels and data type variables in debug
 To rebuild and install ICSC after update in the folder where it already installed:
  * ```install_icsc.sh``` could be used instead of  ```instal.sh```. 
 
+Open bash terminal and run ```icsc/install_icsc.sh``` from ```$ICSC_HOME``` folder:
+```bash
+$ cd $ICSC_HOME           
+$ source setenv.sh                  ## setup PATH and LD_LIBRARY_PATH
+$ icsc/install_icsc.sh              ## rebuild and install ICSC libraries
+```
+
 ```install_icsc.sh``` does build ICSC libraries and installation in ```$ICSC_HOME``` folder.
 It works faster than ```install.sh``` which additionally does build and installation of all the dependencies.
 
