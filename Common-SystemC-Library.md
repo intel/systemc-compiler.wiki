@@ -99,7 +99,7 @@ template<
     class T, 
     unsigned LENGTH,                    // Size (maximal number of elements)
     class TRAITS = SCT_DEFAULT_TRAITS,  // Clock edge and reset level traits
-    bool TLM_MODE = SCT_DEFAULT_MODE>   // RTL (0)
+    bool TLM_MODE = SCT_CMN_TLM_MODE>   // RTL (0)
 >
 class sct_fifo {};
 ```
