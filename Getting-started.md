@@ -53,7 +53,6 @@ The ```install.sh``` script contains all the stages of manual installation, that
 
 Open bash terminal and run ```icsc/install.sh``` from ```$ICSC_HOME``` folder:
 ```bash
-$ export ICSC_HOME=/home/user/icsc  ## set $ICSC_HOME to a local folder
 $ cd $ICSC_HOME           
 $ icsc/install.sh                   ## download and install all required components
 $ cd $ICSC_HOME
@@ -67,7 +66,6 @@ $ icsc/install.sh gdb               ## run install with gdb build
 
 Before using the installed tool in a new terminal it needs to run ```setenv.sh```:
 ```bash
-$ export ICSC_HOME=/home/user/icsc
 $ cd $ICSC_HOME
 $ source setenv.sh                  ## setup PATH and LD_LIBRARY_PATH
 ```
