@@ -1,3 +1,8 @@
+### Version 1.5.11 (May`23)
+
+   * Switched to C++17
+   * Static constant supported in records
+
 ### Version 1.5.5 (Jan`23)
    * New ```sct_fifo``` with functional interface, optional pipelining and other features added. See details at https://github.com/intel/systemc-compiler/wiki/Common-SystemC-Library#fifo 
    * Zero width integer types ```sct_uint<0>``` and ```sct_int<0>``` added
