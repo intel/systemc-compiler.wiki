@@ -76,8 +76,8 @@ Access to modular interface members allowed through a port interface (```sc_port
 1. Arrays are supported as module members and function local variables. Multidimensional arrays supported. Array of variables, array of constants and  array of static constants supported. Array of non-constant pointers supported. Array of constant pointers not supported yet. Array of signals/ports supported. Array of signal/port pointers supported.
 1. Array in-place initialization supported. Array initialization by zeros with empty brackets ```{}``` supported (7).
 1. Array of modules supported. Array of pointers to module/modular interface supported. In array of module/modular interface pointers all elements must be the same class (virtual functions analyzed for the first element only). Array of modular interfaces not supported, use ```sc_vector``` instead. Array of port interfaces (```sc_port<IF>```) not supported. 
-1. Array of records supported. Array of pointers to record is not supported. In array of base class pointers all elements must be the same class (virtual functions analyzed for the first element only). Record which is element of an array must have empty constructor and no member initialization.
-1. Array of any pointers, including record/modular interface pointers, must be homogeneous: 
+1. Array of records supported. Record which is element of an array must have default constructor and no in-place member initialization. Array of records cannot be initialized with initializer list, therefore array of constant records does not make sense. Array of pointers to record is not supported.
+1. Array of any pointers, including modular interface pointers, must be homogeneous: 
     * all elements must be ```nullptr``` or created with operator ```new```, no pointers to existing objects allowed,
     * all modular interface/record, pointed by array elements, must have the same process code and member function code (8).
 1. Record/modular interface in array cannot have members of array of pointers, array of port interfaces, and array of record/modular interface. Such record/modular interface can have non-pointer member and arrays of data and ports/signals.
