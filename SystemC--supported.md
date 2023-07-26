@@ -31,7 +31,7 @@ This page describes how various features of SystemC and C++ are supported by ICS
 
 1. Record can have one or multiple base classes. Record base class cannot have constructor body (constructor body should be empty), but can have initialization list and in-place initialization. Virtual functions in records are not supported.
 
-1. Signal/port can have record as its data type (0). Such record should have ```operator ==()```, ```operator <<()``` and ```sc_trace()``` implemented.
+1. Signal/port can have record as its data type (0). Such record should have default constructor, ```operator ==()```, ```operator <<()``` and ```sc_trace()``` implemented. Record signal/port can be in left part of assignment if right part has: record variable, record default constructor, function call returns record, another signal/port variable of the same type.
 
 1. There is one top module in design. Top module can contains module instances as well as other fields. All instances are module fields, no global/namespace variables supported. Global/namespace constants supported.
 
