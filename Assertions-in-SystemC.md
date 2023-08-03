@@ -55,8 +55,8 @@ Assertion expression can be arithmetical or logical expression, with zero, one o
 
 Temporal condition specified with:
 ```cpp
-SCT_TIME(TIME) -- time delay, TIME is number of cycles,
-SCT_TIME(LO_TIME, HI_TIME) -- time interval, LO_TIME and HI_TIME are number of cycles.
+SCT_TIME(TIME);              // time delay, TIME is number of cycles,
+SCT_TIME(LO_TIME, HI_TIME);  // time interval, LO_TIME and HI_TIME are number of cycles.
 ```
 Temporal condition specifies time delay when ```RHS``` checked after ```LHS``` is true. Temporal condition is number of cycles or cycle interval, where cycle is clock period. For cycle interval ```RHS``` should be true at least at one of the cycles.
 Specific number of cycles is integer non-negative number. Cycle interval has low time and high time. Low time and high time can be the same. There is reduced form of time condition with brackets only ```(TIME) or (LO_TIME, HI_TIME)``` (see examples below).
