@@ -58,7 +58,8 @@ Temporal condition specified with:
 SCT_TIME(TIME) -- time delay, TIME is number of cycles,
 SCT_TIME(LO_TIME, HI_TIME) -- time interval, LO_TIME and HI_TIME are number of cycles.
 ```
-Temporal condition specifies time delay when ```RHS``` checked after ```LHS``` is true. Temporal condition is number of cycles or cycle interval, where cycle is clock period. Specific number of cycles is integer non-negative number. Cycle interval has low time and high time, each of them is integer non-negative number. Low time and high time can be the same. There is reduced form of time condition with brackets only.
+Temporal condition specifies time delay when ```RHS``` checked after ```LHS``` is true. Temporal condition is number of cycles or cycle interval, where cycle is clock period. For cycle interval ```RHS``` should be true at least at one of the cycles.
+Specific number of cycles is integer non-negative number. Cycle interval has low time and high time. Low time and high time can be the same. There is reduced form of time condition with brackets only ```(TIME) or (LO_TIME, HI_TIME)``` (see examples below).
 
 Temporal assertions are declared in ```sct_assert.h``` (```include/cstcommon/sct_assert.h```), it needs to be included. 
 
