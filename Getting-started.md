@@ -24,6 +24,8 @@ $ export ICSC_HOME=/home/user/sc_tools
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
 
+If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/user/projects/``` instead of  ```/mnt/C/somefolder/```).
+
 After clone before installation there is the following folder structure:
 
 ```text
