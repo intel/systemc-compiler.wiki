@@ -25,7 +25,7 @@ This page describes how various features of SystemC and C++ are supported by ICS
 
 1. Record is C++ (template)class/structure which is not SystemC module or modular interface. Record can be member of module/modular interface as well as local variables in process functions. Records intended to represent set of plain data fields.
 
-1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have members of C++/SC data types. Record cannot have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer members. Record can have array members of C++/SC data types. Record cannot have array members of record. Record cannot have non-default copy/move constructors and operators.
+1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have members of C++/SC data types. Record cannot have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer or reference members. Record can have array members of C++/SC data types. Record cannot have array members of record. Record cannot have non-default copy/move constructors and operators.
 
 1. Record can have constructor, field in-place initialization and initializer list. Record constructor can contain function calls. Record field in-place initialization and constructor initializer list cannot contain function calls.
 
@@ -53,6 +53,8 @@ This page describes how various features of SystemC and C++ are supported by ICS
 
 1. Result of operation in generated SV is the same as in correspondent operation in SC code. That means simulation results are equivalent. Only one exception is bitwise not ```~``` for C++ boolean type. As C++ boolean in promoted to ```int```, in bitwise operator all bits are considered that leads to different semantic than in generated SV. Therefore bitwise not ```~``` is prohibited for boolean argument, use logical not ```!``` instead (3).
 1. There are several operations where SystemC and SV have different rules for left operand cast: ```>>```, ```/```, ```%```. These operations cannot have as left operand expression with ```sc_bigint```/```sc_biguint``` variables or signals. Single ```sc_bigint```/```sc_biguint``` variable or signal/port object can be used there (4).
+1. Operations with SC unsigned type arguments can lead to overflow. Using such expressions as part of another expression can lead to non-equivalent simulation results (5). It is recommended to cast such expressions to desired width. 
+
 1. Pointers are supported. Pointers are normally initialized at elaboration phase and de-referenced in process body. Pointer dereference ```*``` and ```->``` supported.  Pointer comparison supported. Obtaining object address with ```&``` is not supported. Operator ```new```/```new[]``` and operator ```delete```/```delete[]``` not supported. 
 1. Local pointers to non-port/non-channel object supported. Local pointer to port/signal not supported. Pointer assignment is supported at local pointer variable declaration only. Local pointer without declaration allowed, but makes no sense. 
 1. Pointer arithmetic not supported and general pointer assignment not supported (6). Pointer can be assigned to boolean variable, as well as, used in comparisons and conditions.
@@ -63,9 +65,10 @@ Function can return result by value only. Return by reference or by  pointer not
 1. Function with multiple ```return``` supported. Function ```return``` statement(s) is replaced with function result to variable assignment in SV code.  That leads to a function must have no code after ```return```. In particular, ```return``` statement in loop is not supported.  Function with return type void can have ```return``` statement(s) without argument. For ```return``` statement without argument no code is generated.
 1. Module member function can access this module fields and call functions. 
 1. Module member function can access a modular interface instance members. The accessed modular interface must be either child of the module or both of them must be modular interfaces instantiated in the same parent module. The accessed modular interface is flatten in its parent module.
-Access to modular interface members allowed through a port interface (```sc_port<IF>```) or through a pointer to the modular interface. Pointer to modular interface supported in its parent module. Pointer to modular interface from another modular interface not supported yet.
+Access to modular interface members allowed through a port interface (```sc_port<IF>```) or through a pointer to the modular interface. Pointer to modular interface supported in its parent module. Pointer to modular interface from another modular interface not supported.
 1. Virtual functions supported. Function overload and hide function in child class supported.  
-1. Conditions of ```if```, ```?```, ```for```, ```while```, ```do...while``` should be expression without side effects. Complex conditions with ```||```, ```&&```, ```!``` and brackets supported. If left part of logical expressions with ```||``` and ```&&``` evaluated as constant, right part code is not generated. That allows to check pointer is not null and do the pointer de-reference it in the condition expression. ```if``` and ```?``` conditions, including complex conditions, can contain function call without side effects and without ```wait()``` (5). ```for```, ```while```, ```do...while``` conditions cannot have any function call.
+1. Conditions of ```if```, ```?```, ```for```, ```while```, ```do...while``` should be expression without side effects. Complex conditions with ```||```, ```&&```, ```!``` and brackets supported. If left part of logical expressions with ```||``` and ```&&``` evaluated as constant, right part code is not generated. That allows to check pointer is not null and do the pointer de-reference it in the condition expression. ```if``` and ```?``` conditions, including complex conditions, can contain function call without side effects and without ```wait()``` (7). ```for```, ```while```, ```do...while``` conditions cannot have any function call.
+
 1.  ```switch``` statement can have one or more cases including optional ```default``` case. Each case must have one and only one final ```break``` as the last statement of the case. ```default``` case also must contain final ```break```. Another option is empty case or empty default case. For empty case the next non-empty case (possibly default case) code is copied in the generated SV. 
 1. ```switch``` case code can contain ```if```/loop statements as well as inner ```switch``` statements. ```switch``` case code can contain function calls. ```switch``` statement in called function can contains ```return``` statements in the end of all cases. For such ```switch``` cases final ```break``` statement not allowed, no mix of ```return``` and ```break``` supported.
 1. ```for``` loop can have only one counter variable with optional initialization, condition and increment sections. The variable can be declared in the loop initialization section or before the loop. 
@@ -74,12 +77,12 @@ Access to modular interface members allowed through a port interface (```sc_port
      *  Increment section can have increment or decrement of the loop variable, cannot have function call.
 1. An empty loop is removed by default. There is no issue with loop condition as it cannot contain any side effects. There can be issue with the removed loop counter,  if it declared outside and used after the loop. To avoid empty loops/```if```/```switch``` removing ```NO_REMOVE_EXTRA_CODE``` option should be used (see details at [Tool options](https://gitlab.devtools.intel.com/sctools/svcr/-/wikis/Run-SVC-tool)).
 1. Arrays are supported as module members and function local variables. Multidimensional arrays supported. Array of variables, array of constants and  array of static constants supported. Array of non-constant pointers supported. Array of constant pointers not supported yet. Array of signals/ports supported. Array of signal/port pointers supported.
-1. Array in-place initialization supported. Array initialization by zeros with empty brackets ```{}``` supported (7).
+1. Array in-place initialization supported. Array initialization by zeros with empty brackets ```{}``` supported (8).
 1. Array of modules supported. Array of pointers to module/modular interface supported. In array of module/modular interface pointers all elements must be the same class (virtual functions analyzed for the first element only). Array of modular interfaces not supported, use ```sc_vector``` instead. Array of port interfaces (```sc_port<IF>```) not supported. 
 1. Array of records supported. Record which is element of an array must have default constructor and no in-place member initialization. Array of records cannot be initialized with initializer list, therefore array of constant records does not make sense. Array of pointers to record is not supported.
 1. Array of any pointers, including modular interface pointers, must be homogeneous: 
     * all elements must be ```nullptr``` or created with operator ```new```, no pointers to existing objects allowed,
-    * all modular interface/record, pointed by array elements, must have the same process code and member function code (8).
+    * all modular interface/record, pointed by array elements, must have the same process code and member function code (9).
 1. Record/modular interface in array cannot have members of array of pointers, array of port interfaces, and array of record/modular interface. Such record/modular interface can have non-pointer member and arrays of data and ports/signals.
 1. Array of record cannot be accessed at index which is the same array element, for example: ```a[a[i].m].m;``` -– not supported, ```a[b[i].n].m``` –- supported.
 1. Array and array of pointers, including array of signals/ports, can be passed into function. Multidimensional array also can be passed into function.
@@ -89,7 +92,7 @@ Access to modular interface members allowed through a port interface (```sc_port
 1. Uninitialized local variable of SystemC data type (```sc_uint```, ```sc_biguint```, ...) has got zero value in generated code as it got in the default constructor.
 1. Non-constant module fields cannot be initialized in constructor or in place. After elaboration phase non-constant fields have unknown value. They need to be initialized in reset section of a process. 
 
-1. Module member constants can be initialized in place, in module constructor initialization list and in ```before_end_of_elaboration``` callback (9). Such constants are translated into ```localparam``` in SV. 
+1. Module member constants can be initialized in place, in module constructor initialization list and in ```before_end_of_elaboration``` callback (10). Such constants are translated into ```localparam``` in SV. 
 Member constants of any integral type should be 64 bit or less (stored in uint64/int64 field). Such constants with more than 64 bit has unknown value after elaboration, therefore error is reported.
 Local constants in process function are translated to SV local variables. Such constants can be more than 64bit.
 
@@ -138,11 +141,19 @@ auto d = (b + 1) >> 8;  // Error: type of variable b is sc_biguint
 auto e = b >> 8;        // OK: single sc_biguint variable used 
 ```
 
-(5) Function call with side effect is not supported in complex conditions with ```||``` and ```&&``` as function body is inlined and returned value stored in temporary variable. 
+(5) Example for expression with overflow:
+```cpp
+sc_uint<6> k, m;
+k = 41; m = 42;
+sc_uint<8> res2 = (k - m) % 11;              // Non-equivalent
+sc_uint<8> res2 = sc_uint<8>(k - m) % 11;    // OK
+```
 
-(6) Pointer assignment in general case can lead to different pointer values in branches/iterations possible. Pointer is replaced in generated code by its value variable, so it should have the same value at any Phi function. As this constraint is difficult to check, general assignment is prohibited.
+(6) Function call with side effect is not supported in complex conditions with ```||``` and ```&&``` as function body is inlined and returned value stored in temporary variable. 
 
-(7) Example for array initialization:
+(7) Pointer assignment in general case can lead to different pointer values in branches/iterations possible. Pointer is replaced in generated code by its value variable, so it should have the same value at any Phi function. As this constraint is difficult to check, general assignment is prohibited.
+
+(8) Example for array initialization:
 ```cpp
 int a[3][2] = {};                 // Initialization by zeros
 sc_uint<4> b[3][2];               // Initialization by zeros for SC integer, the same as using {}
@@ -151,7 +162,7 @@ int d[3][2] = {1,2,3,4,5,6};      // All elements initialization
 int e[3][2] = {{1,2,3},{4,5,6}};  // All elements initialization
 ```
 
-(8) Example for non-homogeneous array of modular interfaces:
+(9) Example for non-homogeneous array of modular interfaces:
 ```cpp
 struct A : sc_module, sc_interface {
    bool par;
@@ -170,14 +181,13 @@ struct B : sc_module {
 
 ```
 
-(9) Example of constant initialization in ```before_end_of_elaboration```
+(10) Example of constant initialization in ```before_end_of_elaboration```
 ```cpp
 const unsigned* C = nullptr;
 void before_end_of_elaboration() override {
    C = sc_new<unsigned>(42);
 }
 ```
-
 
 ## Supported C++ and SystemC types
 
