@@ -35,7 +35,8 @@ This page describes how various features of SystemC and C++ are supported by ICS
 
 1. There is one top module in design. Top module can contains module instances as well as other fields. All instances are module fields, no global/namespace variables supported. Global/namespace constants supported.
 
-1. Module/modular interface/record non-static data members and static constant data members supported. No static non-constant data members allowed. 
+1. Module/modular interface/record non-static data members and static constant data members supported. Static non-constant data members not allowed. 
+Constant static array partially supported: one and multi-dimensional ```constexpr``` member static array supported with in-place initialization; one-dimensional ```const``` global array supported (11). 
 
 1. Module/modular interface/record static and non-static functions supported. Global/namespace functions supported. Recursive functions not supported. 
 
@@ -77,7 +78,8 @@ Access to modular interface members allowed through a port interface (```sc_port
      *  Increment section can have increment or decrement of the loop variable, cannot have function call.
 1. An empty loop is removed by default. There is no issue with loop condition as it cannot contain any side effects. There can be issue with the removed loop counter,  if it declared outside and used after the loop. To avoid empty loops/```if```/```switch``` removing ```NO_REMOVE_EXTRA_CODE``` option should be used (see details at [Tool options](https://gitlab.devtools.intel.com/sctools/svcr/-/wikis/Run-SVC-tool)).
 1. Arrays are supported as module members and function local variables. Multidimensional arrays supported. Array of variables, array of constants and  array of static constants supported. Array of non-constant pointers supported. Array of constant pointers not supported yet. Array of signals/ports supported. Array of signal/port pointers supported.
-1. Array in-place initialization supported. Array initialization by zeros with empty brackets ```{}``` supported (8).
+1. Array in-place initialization supported. Array initialization by zeros with empty brackets ```{}``` supported (8). 
+1.  
 1. Array of modules supported. Array of pointers to module/modular interface supported. In array of module/modular interface pointers all elements must be the same class (virtual functions analyzed for the first element only). Array of modular interfaces not supported, use ```sc_vector``` instead. Array of port interfaces (```sc_port<IF>```) not supported. 
 1. Array of records supported. Record which is element of an array must have default constructor and no in-place member initialization. Array of records cannot be initialized with initializer list, therefore array of constant records does not make sense. Array of pointers to record is not supported.
 1. Array of any pointers, including modular interface pointers, must be homogeneous: 
@@ -86,7 +88,7 @@ Access to modular interface members allowed through a port interface (```sc_port
 1. Record/modular interface in array cannot have members of array of pointers, array of port interfaces, and array of record/modular interface. Such record/modular interface can have non-pointer member and arrays of data and ports/signals.
 1. Array of record cannot be accessed at index which is the same array element, for example: ```a[a[i].m].m;``` -– not supported, ```a[b[i].n].m``` –- supported.
 1. Array and array of pointers, including array of signals/ports, can be passed into function. Multidimensional array also can be passed into function.
-1. ```std::array``` and ```std::vector``` supported for SC objects (modules, signals, ports) as well as for data types. For data types ```std::array``` could be constant, non-constant or static constant (```static constexpr```) module member, no function local ```std::array``` supported. ```std::array``` can contain elements of ```std::array``` type. For data types ```std::vector``` could be constant module member only, one-dimension is only supported. 
+1. ```std::array``` supported for SC objects (modules, signals, ports) as well as for data types. For data types ```std::array``` could be constant, non-constant or static constant (```static constexpr```) module member, no function local ```std::array``` supported. ```std::array``` can contain elements of ```std::array``` type. 
 1. ```std::pair``` of data types module member supported. ```std::pair``` could be constant or non-constant, no function local ```std::pair``` supported.
 1. SC vector (```sc_vector```) supported for signals, ports, modules and modular interfaces. Two-dimensional vector (vector of vectors) also supported. SC vector instances can be instantiated in modules and modular interfaces, including array of modular interfaces. SC vector cannot be passed to or returned from function.
 1. Uninitialized local variable of SystemC data type (```sc_uint```, ```sc_biguint```, ...) has got zero value in generated code as it got in the default constructor.
@@ -186,6 +188,19 @@ struct B : sc_module {
 const unsigned* C = nullptr;
 void before_end_of_elaboration() override {
    C = sc_new<unsigned>(42);
+}
+```
+
+(11) Static constant arrays
+```cpp
+// Constant static arrays
+static const sc_int<5> g1[] = {1,2,3,4};                // OK
+static const sc_int<5> g2[2][2] = {{1,2},{3,4}};        // ERROR, no global 2D array supported
+
+SC_MODULE(MyModule) {
+    static constexpr unsigned a[4] = {2,3,4,5};         // OK 
+    static constexpr unsigned b[2][2] = {{2,3},{4,5}};  // OK
+    static const sc_int<5> c[];  		        // ERROR, only constexpr static member array supported
 }
 ```
 
