@@ -1018,6 +1018,7 @@ SC_MODULE(Top)  {
 Process which calls Target/Initiator functions should be in the module where Target/Initiator declared. If a process calls Target/Initiator through its port (```sc_port<sct_target>```/```sc_port<sct_initiator>```) the process module and target initiator module should be synthesized in the same parent module.
 
 
+
 ## Cycle accurate and SingleSource code mix
 
 Conventional cycle accurate design modules can be mixed with single source modules without limitations. ```sct_clock``` should be used instead of normal ```sc_clock```.
