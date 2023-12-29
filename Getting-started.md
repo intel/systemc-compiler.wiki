@@ -4,6 +4,7 @@ ICSC is based on Clang/LLVM tool chain. It uses Google Protobuf library and patc
 
 There are two ways to first install ICSC: 
  * Installation with ```install.sh``` script -- checked for SLES12, Ubuntu 22.04 and Ubuntu 20.04
+ * Installation with ```install2.sh``` script to install into specified folder separate from the sources
  * Manual installation
 
 To rebuild and install ICSC after update (```git pull```):
@@ -92,6 +93,43 @@ $ icsc/install_icsc.sh              ## rebuild and install ICSC libraries
 
 ```install_icsc.sh``` does build ICSC libraries and installation in ```$ICSC_HOME``` folder.
 It works faster than ```install.sh``` which additionally does build and installation of all the dependencies.
+
+# First installation with install2.sh
+
+## Reason
+
+In some environments, the system admin may require the installed files to be separate from the source code.
+The ```install2.sh``` script allows one to set the install prefix, as well as specifying per-package ```CMAKE_BUILD_TYPE```.
+
+## Quick start
+
+```bash
+$ ./install2.sh /tmp/icsc llvm proto icsc
+```
+
+## Usage
+
+```bash
+$ ./install2.sh <install prefix> [--debug|--release|--rel-debug] [--download] [proto] [llvm] [gdb] [icsc] [examples]
+```
+
+The ```--debug```/```--release``` switches can be placed before any of the packages (```proto```, ```llvm```, ```gdb```, ```icsc```),
+and they can be mixed on one command line:
+
+```bash
+$ ./install2.sh /tmp/icsc --release llvm --debug proto icsc
+```
+This example will install to ```/tmp/icsc```.
+It will download, compile and install release versions of LLVM.
+It will download, compile and install debug versions of Protobuf.
+It will compile and install both debug and release versions of ICSC.
+
+The ICSC package is always compiled as both Release and Debug, with ```d``` library postfix for the debug libraries.
+
+The script will not download a package a second time, unless ```--download``` is also specified.
+Not that all of the switches (```--debug```, ```--release```, ```--rel-debug```, ```--download```) take effect on all packages following it.
+The script will mind the correct build order (llvm + protobuf + gdb first, then icsc).
+You can omit packages already compiled.
 
 # Manual installation
 
