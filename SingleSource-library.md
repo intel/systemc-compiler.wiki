@@ -967,42 +967,52 @@ class MyModule : public sc_module {
 
 ## Hierarchical connection of Target and Initiator
 
-Target and Initiator can be connected through module hierarchy from child module up to parent module. To do that ```sc_port``` of  Initiator/Target in parent module should be used. 
-Ports (```sc_port```) of Target/Initiator contain pointer to them. To bind Initiator to Target through ports it needs to use ```get_instance()``` method which provides Target/Initiator from its port (see example below). 
+Target and Initiator can be connected through module hierarchy from child module up to parent module. That is possible explicitly or with ```sc_port``` of  Initiator/Target. 
 
-![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_parent_mod.jpg)
-
+There is an example of explicit binding Target to Initiator through module hierarchy:
 
 ```cpp
 template<class T>
 struct Child : public sc_module {
     sct_target<T>       run{"run"};
-    sct_initiator<T>    resp{"resp"};
 };
 
 template<class T>
 struct Parent: public sc_module  {
-   // Target/initiator ports
+    Child<T>           child{"child"};
+    SC_CTOR(Parent) {}
+};
+
+SC_MODULE(Top)  {
+    sct_initiator<T>    resp{"resp"};
+    Parent<T>           parent{"parent"};
+    SC_CTOR(Top) {
+        parent.child.run.bind(resp);
+}};
+```
+
+Ports (```sc_port```) of Target/Initiator contain pointer to them. To bind Initiator to Target through ports it needs to use ```get_instance()``` method which provides Target/Initiator from its port (see example below). 
+
+```cpp
+template<class T>
+struct Child : public sc_module {
+    sct_target<T>       run{"run"};
+};
+
+template<class T>
+struct Parent: public sc_module  {
     sc_port<sct_target<T>>       run;   
-    sc_port<sct_initiator<T>>    resp;   
+    Child<T>                     child{"child"}; 
+    SC_CTOR(Parent) {
+        run(child.run);   // Bind port to child module initiator
+}};
 
-    Child<T>                     child{"child"};
-  
-    explicit Parent(const sc_module_name& name) : sc_module(name) {
-        // Bind ports to child module target/initiator
-        run(child.run);      
-        resp(child.resp);
-    }
-};
-
-struct Top: public sc_module  {
-    Parent<T>                    parent{"parent"};
-  
-    explicit Parent(const sc_module_name& name) : sc_module(name) {
-        // Bind child target/initiator to eahc other through parent ports
-        parent.run->bind(parent.resp->get_instance());   // get_instance() provides Initiator from its sc_port   
-    }
-};
+SC_MODULE(Top)  {
+    sct_initiator<T>    resp{"resp"};
+    Parent<T>           parent{"parent"};
+    SC_CTOR(Top) {
+        resp.bind(parent.run->get_instance());   // get_instance() provides Initiator from its sc_port  
+}};
 ```
 
 Process which calls Target/Initiator functions should be in the module where Target/Initiator declared. If a process calls Target/Initiator through its port (```sc_port<sct_target>```/```sc_port<sct_initiator>```) the process module and target initiator module should be synthesized in the same parent module.
