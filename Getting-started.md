@@ -84,6 +84,8 @@ Using debug mode allows to see SystemC channels and data type variables in debug
 To rebuild and install ICSC after update in the folder where it already installed:
  * ```install_icsc.sh``` could be used instead of  ```instal.sh```. 
 
+**Attention**: in Version 1.6.1 Clang/LLVM version updated from 12.0.1 to 15.0.7 that requires full installation as described above. 
+
 Open bash terminal and run ```icsc/install_icsc.sh``` from ```$ICSC_HOME``` folder:
 ```bash
 $ cd $ICSC_HOME           
@@ -95,6 +97,8 @@ $ icsc/install_icsc.sh              ## rebuild and install ICSC libraries
 It works faster than ```install.sh``` which additionally does build and installation of all the dependencies.
 
 # First installation with install2.sh
+
+**Attention**: not ready for Version 1.6.1 yet.
 
 ## Reason
 
