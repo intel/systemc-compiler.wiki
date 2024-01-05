@@ -1,3 +1,8 @@
+### Version 1.6.1 (Jan`24)
+   * Moved to SystemC 3.0.0 RC
+   * Moved to Clang/LLVM 15.0.7
+   * Unused statements/variables removed
+ 
 ### Version 1.5.11 (May`23)
 
    * Switched to C++17
