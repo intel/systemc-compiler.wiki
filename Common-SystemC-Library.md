@@ -3,4 +3,4 @@
 Common SystemC Library has three parts:
 * [SingleSource library channels](https://github.com/intel/systemc-compiler/wiki/SingleSource-library)
 * [Types and utility functions](https://github.com/intel/systemc-compiler/wiki/Types-and-utility-functions)
-* [Immediate and temporal assertions](https://github.com/intel/systemc-compiler/wiki/Assertions-in-SystemC)
+* [Immediate and temporal assertions](https://github.com/intel/systemc-compiler/wiki/Immediate-and-temporal-assertions-in-SystemC)
