@@ -29,9 +29,11 @@ An instruction how to build and run ISCS at Ubuntu 20.04/22.04 is given at [Gett
 
 ## SystemC resources
 
-SystemC is C++ based language specified by [IEEE 1666-2011](https://standards.ieee.org/standard/1666-2011.html).
+SystemC is C++ based language specified by [IEEE 1666-2023](https://standards.ieee.org/ieee/1666/7293/).
 
-SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/). The last available SystemC version is 2.3.3.
+SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/). 
+
+The last available SystemC version is 3.0.0 RC available at [SystemC Community Portal](https://systemc.org/).
 
 ## Publications 
 
