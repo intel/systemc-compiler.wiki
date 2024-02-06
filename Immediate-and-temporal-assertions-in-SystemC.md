@@ -1,3 +1,13 @@
+## Intro 
+
+This page presents immediate and temporal assertions to extend existing assertions in SystemC. These assertions are intendend to be used in simulation to check design correctness. These assertions are translated into equivalent SystemVerilog assertions (SVA) by Intel Compiler for SystemC.
+
+The implementation is available at https://github.com/intel/systemc-compiler/tree/main/components/common/sctcommon
+ * sct_assert.h -- ```sct_assert``` function and ```SCT_ASSERT``` macros
+ * sct_property.h -- assertion checker class
+ * sct_property.cpp -- utility fuinctions
+
+
 ## Immediate assertions
 
 There are several types of C++, SystemC, and ICSC assertions to use in design verification:
