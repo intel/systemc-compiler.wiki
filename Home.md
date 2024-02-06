@@ -3,9 +3,7 @@
 Intel&reg; Compiler for SystemC* (ICSC) translates synthesizable SystemC design to synthesizable SystemVerilog design.
 
 ICSC supports SystemC synthesizable subset in method and thread processes and arbitrary C++ code in module constructors. The tool produces human-readable SystemVerilog for complex multi-module designs in tens of seconds. 
-This tool is focused on improving productivity of design and verification engineers and leaves optimization work for an underlying logic synthesis tool. It performs design checks to detect non-synthesizable code and common coding mistakes. ICSC is based on LLVM/Clang frontend, that allows to support modern C++ standards.
-
-ICSC has a common library which includes collections of FIFOs, clock gate cells, zero-delay channels and others. ICSC supports SystemC immediate and temporal assertions translation into SystemVerilog Assertions (SVA).
+This tool is focused on improving productivity of design and verification engineers and leaves optimization work for an underlying logic synthesis tool. It performs design checks to detect non-synthesizable code and common coding mistakes. ICSC is based on Clang/LLVM 15.0.7 and includes SystemC 3.0.0 RC.
 
 ICSC generates SystemVerilog ([IEEE 1800-2017](https://ieeexplore.ieee.org/servlet/opac?punumber=8299593)) code. To convert SystemVerilog to Verilog ([IEEE 1364-2005](https://ieeexplore.ieee.org/servlet/opac?punumber=10779)) there is [SV2V](https://github.com/zachjs/sv2v) tool which is compatible with ICSC.
 
@@ -13,17 +11,21 @@ ICSC generates SystemVerilog ([IEEE 1800-2017](https://ieeexplore.ieee.org/servl
 
 ICSC is focused on productivity of design engineers with multiple features and advantages:
 
-* SystemC synthesizable standard full support
+* C++11/14/17/20 support
+* SystemC synthesizable standard support
 * Arbitrary C++ at elaboration phase, including module constructors
-* C++11/14/17 support
 * Human-readable generated Verilog code
-* CMake based project, no pragmas and other code pollution
+* CMake based project, no pragmas or extra scripts required
 * Fast translation procedure, seconds to a few minutes
-* Common components and memory libraries
 
+## Common SystemC Library
+
+Common SystemC Library consists of types, modules and functions which could be used in SystemC designs and testbench code. The main part of the library are communication channels including Target/Initiator, FIFO, Register and others. The channels have functional interfaces similar to TLM 1.0.
+
+See more information at [Common SystemC Library](https://github.com/intel/systemc-compiler/wiki/Common-SystemC-Library) .
 ## Getting started
 
-ICSC is based on Clang/LLVM frontend and can be installed at most Linux OS. 
+ICSC is based on Clang/LLVM frontend and can be installed at most Linux OS. There is ```install.sh``` script that downloads and builds ICSC and the required dependencies at **SLES12**, **Ubuntu 22.04**, and **Ubuntu 20.04**.
 
 An instruction how to build and run ISCS at Ubuntu 20.04/22.04 is given at [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started). 
 
@@ -39,6 +41,7 @@ The last available SystemC version is 3.0.0 RC available at [SystemC Community P
 
 * SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC at DvCon'2019: [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc.pdf)
 * Temporal assertions in SystemC at DvCon'2020 and SystemC evolution day'2020  [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert.pdf)
+* Intel Compiler for SystemC and SystemC common library at CHIPS tech summit 2022, [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/common_library_2022.pdf) 
 
 ## Contacts
 
