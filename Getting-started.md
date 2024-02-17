@@ -21,11 +21,11 @@ Default Ubuntu 20.04/22.04 C++ compiler is g++ 9.3.0/11.3.0 that works fine. Def
 
 Initial step before installation is to setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
 ```bash
-$ export ICSC_HOME=/home/user/sc_tools   
+$ export ICSC_HOME=/home/username/sc_tools     ## where /home/username is your home folder
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
 
-If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/user/projects/``` instead of  ```/mnt/C/somefolder/```).
+If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/username/projects/``` instead of  ```/mnt/C/somefolder/```).
 
 After clone before installation there is the following folder structure:
 
