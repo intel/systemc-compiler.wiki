@@ -908,10 +908,12 @@ sc_vector<sct_initiator<T>>    init{"init", N,         // Three parameters
 Target and Initiator can be instantiated in top module to be connected to the correspondent modules in testbench. Such top module is synthesizable with input/output ports for the Target/Initiator instances.
 
 Top module can contain Target which is not always ready and has no synchronous register. Top module can contain initiator which has no synchronous register. Top module cannot contain MultiTarget or MultiInitiator. Vector (```sc_vector```) of Target/Initiator in top module is supported.
+For synchronous register in a top module Target/Initiator externally connected to a testbench, ICSC reports the corresponding error.
 
 ![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_top_mod.jpg)
 
-To connect testbench Target/Initiator to the correspondent top module Initiator/Target normal ```bind``` function is used always except multi-language simulation. For multi-language simulation if DUT is in SystemVerilog and testbench is in SystemC language, the simulation tool generates a special SystemC wrapper for DUT top module. To connect this wrapper to SystemC testbench ```SCT_BIND_CHANNEL``` macro should be used. ```SCT_BIND_CHANNEL``` macro cannot be applied to Target/Initiator with record type.
+To connect a testbench Target/Initiator to the correspondent top module Initiator/Target normal ```bind``` function is used always except multi-language simulation. For multi-language simulation if DUT is in SystemVerilog and testbench is in SystemC language, the simulation tool generates a special SystemC wrapper for DUT top module. To connect this wrapper to SystemC testbench ```SCT_BIND_CHANNEL``` macro should be used. ```SCT_BIND_CHANNEL``` macro cannot be applied to Target/Initiator with record type.
+For synchronous register in a testbench Target/Initiator connected to the DUT ```SCT_BIND_CHANNEL``` macro reports the corresponding error at elaboration phase of simulation.
 
 ```cpp
 // Include DUT module generated wrapper or SystemC header 
