@@ -1,3 +1,8 @@
+### Version 1.6.2 (Apr`24)
+   * Big integer bug fixed in SystemC 3.0.0 RC
+   * Error reports for incorrect sensitivity list improved
+   * Function parameters passed by reference bug fixed
+
 ### Version 1.6.1 (Jan`24)
    * Moved to SystemC 3.0.0 RC
    * Moved to Clang/LLVM 15.0.7
