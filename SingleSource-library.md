@@ -86,6 +86,7 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 |                | ```unsigned size()``` | FIFO size |
 |                | ```unsigned elem_num()``` | Number of elements in FIFO, value updated last clock edge for METHOD, last DC for THREAD |
 |                | ```bool almost_full(const unsigned& N)``` | Return true if FIFO has (LENGTH-N) elements or more, value updated last clock edge for METHOD, last DC for THREAD |
+|                | ```bool almost_empty(const unsigned& N)``` | Return true if FIFO has N elements or less, value updated last clock edge for METHOD, last DC for THREAD |
 |                | ```void clk_nrst(sc_in<bool>& clk_in, sc_in<bool>& nrst_in)``` | Bind clock and reset to FIFO |
 |                | ```void addTo(sc_sensitive& s)``` | Add put and get related signal to process sensitivity |
 |                | ```void addToPut(sc_sensitive& s)``` | Add put related signals to process sensitivity |
