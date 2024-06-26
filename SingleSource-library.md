@@ -18,18 +18,17 @@ Approximate time _TLM (Transaction Level Modelling) mode_ provide fast simulatio
 * sct_ipc_if.h -- interfaces, general template types and defines
 * sct_initiator.h -- initiator module
 * sct_target.h -- target and combinational target modules
-* sct_multi_initiator.h -- initiator to connect multiple targets 
-* sct_multi_target.h -- target to connect multiple initiators
 * sct_prim_signal.h -- primitive channel signal implementation with multiple drivers support
 * sct_signal.h -- signal implementation
 * sct_ports.h -- input and output ports, sc_port for target and initiator
 * sct_fifo.h   -- FIFO module
 * sct_prim_fifo.h -- primitive channel FIFO implementation, used as base channel in TLM mode
+* sct_pipe.h     -- pipeline register
 * sct_register.h -- register to store METHOD state
 * sct_clock.h -- clock with enable/disable
-* sct_clk_gate_cell.h -- clock gate and clock gate signal
-* sct_ff_sync_cell.h -- Flip-Flop synchronizer
-* sct_ff_sync_cell.sv -- Flip-Flop synchronizer RTL implementation
+* sct_sel_type.h -- integer types ```sct_int``` and ```sct_uint```
+* sct_static_log.h -- static logarithm implementation
+* sct_utils.h -- utility functions
 
 ## Library defines
 ```SCT_TLM_MODE``` could be provided as compile definition: if ```SCT_TLM_MODE``` defined TLM mode is used, RTL mode is used otherwise.
@@ -594,6 +593,51 @@ void storeProc() {
        if (fifo.request()) {
           doSomething(fifo.get());
        }
+    }
+}
+```
+
+# Pipeline register
+
+![image](https://github.com/intel-innersource/frameworks.design.systemc.sct-common/assets/69210527/8dd428ee-cd69-40ac-9bd7-8f605447e167)
+
+Pipeline register (```sct_pipe```) is intended to pipeline combinational logic and enable re-timing feature of a logic synthesis tool. In generated SystemVerilog code it is replaced with a component from a logic synthesis tool and an external library. 
+Pipeline register can be used in one method or thread process as well as put in one process and get in other process. Pipeline register is normally added to sensitivity list of process where put or get done. 
+
+Pipeline register supports put bubbles and get backpressure. If there is no get, but some empty registers, they are shifted to provide next request put.
+
+The pipeline register implements ```sct_fifo_if```. It has size template parameter which is a positive number.
+```cpp
+template<
+    class T, 
+    unsigned N,                         // Number of pipeline registers, one or more
+    class TRAITS = SCT_CMN_TRAITS,      // Clock edge and reset level traits
+    bool TLM_MODE = SCT_CMN_TLM_MODE>   // RTL (0) or TLM (1) mode
+>
+class sct_pipe {};
+```
+
+The pipeline register can have input or output registers, which are not used for re-timing.  
+```cpp
+sct_pipe(const sc_module_name& name, 
+         bool addInReg = 0,             // Add input register not moved by re-timing 
+         bool addOutReg = 0)            // Add output register not moved by re-timing
+``` 
+
+Typical use case for pipeline register is combinational logic re-timing in method process.
+```cpp
+void methProc() {
+    run.reset_get();
+    resp.reset_put();
+    pipe.reset();
+
+    if (pipe.ready() && run.request()) {
+        T data = compute(run.get());     // Heavy computation to be pipelined
+        pipe.put(data);
+    }
+  
+    if (pipe.request() && resp.ready()) {
+        resp.put(pipe.get());
     }
 }
 ```
