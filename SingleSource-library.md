@@ -620,8 +620,9 @@ class sct_pipe {};
 The pipeline register can have input or output registers, which are not used for re-timing.  
 ```cpp
 sct_pipe(const sc_module_name& name, 
-         bool addInReg = 0,             // Add input register not moved by re-timing 
-         bool addOutReg = 0)            // Add output register not moved by re-timing
+         bool addInReg,                // Add input register not moved by re-timing 
+         bool addOutReg,               // Add output register not moved by re-timing
+         const std::string& rtlName)   // Pipeline register instantiated component name
 ``` 
 
 Typical use case for pipeline register is combinational logic re-timing in method process.
