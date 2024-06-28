@@ -63,37 +63,37 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 
 | Interface  | Functions | Comment |
 | ---------- | --------- | ------- |
-| sct_put_if<T>  | ```bool ready()``` | Return true if it is ready to put request |
-|                | ```void reset_put()``` | Reset this initiator/FIFO |
+| sct_put_if<T>  | ```bool ready()``` | Return true if the channel is ready to put request |
+|                | ```void reset_put()``` | Reset this channel |
 |                | ```void clear_put()``` | Clear (remove) request put in this cycle |
-|                | ```bool put(const T& data)``` | Non-blocking put request into initiator/FIFO if it is ready, return ready to request |
-|                | ```bool put(const T& data, sc_uint<N> mask)``` | Non-blocking put request into initiator/FIFO if it is ready, ```mask``` used to enable/disable put or choose targets in multi-cast put, return ready to request |
+|                | ```bool put(const T& data)``` | Non-blocking put request into the channel if it is ready, return ready to request |
+|                | ```bool put(const T& data, sc_uint<N> mask)``` | Non-blocking put request into the channel if it is ready, ```mask``` used to enable/disable put or choose targets in multi-cast put, return ready to request |
 |                | ```void b_put(const T& data)``` | May-blocking put request, could be used in THREAD process only  |
 |                | ```void addTo(sc_sensitive& s)``` | Add put related signals to process sensitivity | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add put related signals to process sensitivity | 
-| sct_get_if<T>  | ```bool request()``` | Return true if it has request to get |
-|                | ```void reset_get()``` | Reset this target/FIFO |
+| sct_get_if<T>  | ```bool request()``` | Return true if the channel has request to get |
+|                | ```void reset_get()``` | Reset this channel |
 |                | ```void clear_get()``` | Clear (return back) request got in this cycle |
 |                | ```T peek()``` | Peek request, return current request data, if no request last data returned |
-|                | ```T get()``` | Non-blocking get request and remove it from FIFO/target, return current request data, if no request last data returned |
-|                | ```bool get(T& data, bool enable)``` | Non-blocking get request and remove it from FIFO/target if ```enable``` is true, return true if there is a request and ```enable``` is true | 
+|                | ```T get()``` | Non-blocking get request and remove it from the channel, return current request data, if no request last data returned |
+|                | ```bool get(T& data, bool enable)``` | Non-blocking get request and remove it from the channel if ```enable``` is true, return true if there is a request and ```enable``` is true | 
 |                | ```T b_get()```  | May-blocking get request, could be used in THREAD process only |
 |                | ```void addTo(sc_sensitive& s)``` | Add get related signals to process sensitivity | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add get related signals to process sensitivity | 
 |                | ```void addPeekTo(sc_sensitive& s)``` | Add peek related signal to process sensitivity | 
 | sct_fifo_if<T> | inherits ```sct_put_if<T>``` and ```sct_get_if<T>``` |  |
-|                | ```unsigned size()``` | FIFO size |
-|                | ```unsigned elem_num()``` | Number of elements in FIFO, value updated last clock edge for METHOD, last DC for THREAD |
-|                | ```bool almost_full(const unsigned& N)``` | Return true if FIFO has (LENGTH-N) elements or more, value updated last clock edge for METHOD, last DC for THREAD |
-|                | ```bool almost_empty(const unsigned& N)``` | Return true if FIFO has N elements or less, value updated last clock edge for METHOD, last DC for THREAD |
-|                | ```void clk_nrst(sc_in<bool>& clk_in, sc_in<bool>& nrst_in)``` | Bind clock and reset to FIFO |
+|                | ```unsigned size()``` | FIFO LENGTH |
+|                | ```unsigned elem_num()``` | Number of elements in the channel, value updated last clock edge for METHOD, last DC for THREAD |
+|                | ```bool almost_full(unsigned N)``` | Return true if the channel has (LENGTH-N) elements or more, value updated last clock edge for METHOD, last DC for THREAD |
+|                | ```bool almost_empty(unsigned N)``` | Return true if the channel has N elements or less, value updated last clock edge for METHOD, last DC for THREAD |
+|                | ```void clk_nrst(sc_in<bool>& clk_in, sc_in<bool>& nrst_in)``` | Bind clock and reset to the channel |
 |                | ```void addTo(sc_sensitive& s)``` | Add put and get related signal to process sensitivity |
 |                | ```void addToPut(sc_sensitive& s)``` | Add put related signals to process sensitivity |
 |                | ```void addToGet(sc_sensitive& s)``` | Add get related signals to process sensitivity |
-| sct_in_if<T>   | ```const T& read()``` | Read from signal/register |
+| sct_in_if<T>   | ```const T& read()``` | Read from the signal/register |
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add signals to process sensitivity | 
-| sct_inout_if<T>| ```const T& read()``` | Read from signal/register |
-|                | ```void write(const T& val)``` | Write to signal/register | 
+| sct_inout_if<T>| ```const T& read()``` | Read from the signal/register |
+|                | ```void write(const T& val)``` | Write to the signal/register | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add signals to process sensitivity | 
 
 
