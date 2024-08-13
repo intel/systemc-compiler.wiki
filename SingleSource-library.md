@@ -634,7 +634,7 @@ void storeProc() {
 
 # Buffer
 
-![image](https://github.com/user-attachments/assets/3e5020d1-2f33-4978-bdc7-33de6f865a1a)
+![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_buffer.jpg)
 
 Buffer is a channel kind of FIFO to be used in single or two sequential processes. Buffer implements ```sct_fifo_if``` interface, the same as FIFO.
 Buffer differs from FIFO in higher simulation speed which is achieved by implementation it as primitive channel (inheritor of ```sc_prim_channel```). 
