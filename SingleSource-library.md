@@ -23,6 +23,7 @@ Approximate time _TLM (Transaction Level Modelling) mode_ provide fast simulatio
 * sct_ports.h -- input and output ports, sc_port for target and initiator
 * sct_fifo.h   -- FIFO module
 * sct_prim_fifo.h -- primitive channel FIFO implementation, used as base channel in TLM mode
+* sct_buffer.h   -- buffer channel, which is a fast FIFO to use in clocked process(es) only
 * sct_pipe.h     -- pipeline register
 * sct_register.h -- register to store METHOD state
 * sct_clock.h -- clock with enable/disable
@@ -101,7 +102,36 @@ Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are us
 
 ## Processes
 
-SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead them. Clocked thread process created with ```SC_CTHREAD``` normally not used. 
+SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
+ * ```SCT_METHOD(proc)``` -- creates combinational method process,
+ * ```SCT_METHOD(proc, clk)``` and ```SCT_METHOD(proc, clk, rst)``` -- create sequential method process,
+ * ```SCT_THREAD(proc, clk)``` and ```SCT_THREAD(proc, clk, rst)``` -- create sequential thread process.
+
+Sequential thread process created with ```SC_CTHREAD``` normally not used. 
+
+Difference between sequential method and thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset and body sections, and cannot have ```wait()``` calls.
+```cpp
+void combMethod() {
+   // combinational logic ...
+}
+void seqMethod() {
+   if (rst) {
+      // reset logic ...
+   } else {
+      // sequential logic ...
+   }
+}
+void seqThread() {
+   // reset logic
+   wait();
+   while (true)
+      // sequential logic ...
+      wait();         
+      // multiple wait() calls allowed
+   }
+}
+```
+
 
 All the channels used in a thread process should use the same clock and edge as the process sensitive. A channel could have different reset or reset level than thread process. If all the channels have different reset or reset level, process reset is specified with third parameter of ```SCT_THREAD``` macro.
 
@@ -118,22 +148,26 @@ class MyModule : public sc_module {
    sct_signal<T>    s{"s"};
 
    explicit MyModule(const sc_module_name& name) : sc_module(name) {
-        SC_THREAD(thrdProc1); 
-        sensitive << targ;                           // Clock and reset taken from targ
+        SC_THREAD(seqThread); 
+        sensitive << targ;                           // Clock and reset taken from @targ
         async_reset_signal_is(nrst, 0);              // Reset specification required
 
-        SCT_THREAD(thrdProc2, clk, nrst);            // Clock and reset explicitly provided
-        sensitive << s;
+        SCT_THREAD(seqThread, clk, nrst);            // Sequential thread, clock and reset explicitly provided
+        sensitive << targ;
         async_reset_signal_is(nrst, 0);              // Reset specification required 
 
-        SC_METHOD(methProc); 
+        SCT_METHOD(combMethod);                      // Combinational method
         sensitive << init;                           // No reset in sensitivity
+
+        SCT_METHOD(seqMethod, clk, nrst);            // Sequential method, clock and reset explicitly provided
+        sensitive << init;                           
    }
 };
 
 ```
 
 If any process sensitive to a channel which is not read inside or not sensitive to a channel which is read inside, error reported by ICSC. The error is reported for single channels and for vector/array of channels, no individual channels in vector/array are considered here.
+
 
 
 # Target and Initiator
@@ -596,6 +630,40 @@ void storeProc() {
     }
 }
 ```
+
+
+# Buffer
+
+![image](https://github.com/user-attachments/assets/3e5020d1-2f33-4978-bdc7-33de6f865a1a)
+
+Buffer is a channel kind of FIFO to be used in single or two sequential processes. Buffer implements ```sct_fifo_if``` interface, the same as FIFO.
+Buffer differs from FIFO in higher simulation speed which is achieved by implementation it as primitive channel (inheritor of ```sc_prim_channel```). 
+Buffer has one common implementation for cycle accurate and approximate time modes.
+ 
+Buffer size can be 2 elements or more.
+```cpp
+template<
+    class T, 
+    unsigned LENGTH,                    // Size (maximal number of elements)
+    class TRAITS = SCT_CMN_TRAITS       // Clock edge and reset level traits
+>
+class sct_buffer {};
+```
+
+Buffer constructor has the same parameters as FIFO has. Parameters ```sync_valid``` and ```sync_ready``` should be ```0 (false)```.
+
+```cpp
+sct_buffer(const sc_module_name& name, 
+           bool sync_valid = 0,       // Request path has synchronous register 
+           bool sync_ready = 0,       // Response path has synchronous register  
+           bool use_elem_num = 0,     // Element number/Almost full or empty used 
+           bool init_buffer = 0)      // Initialize all buffer elements with zeros in reset
+                                      // First element to get is always initialized to zero 
+```
+
+Buffer can be used by one process to store data and for inter-process communication between two processes. ```peek()``` function of Buffer can be called from any process including combinational method process.
+
+
 
 # Pipeline register
 
@@ -1064,6 +1132,35 @@ SC_MODULE(Top)  {
 ```
 
 Process which calls Target/Initiator functions should be in the module where Target/Initiator declared. If a process calls Target/Initiator through its port (```sc_port<sct_target>```/```sc_port<sct_initiator>```) the process module and target initiator module should be synthesized in the same parent module.
+
+## Module interconnect with FIFO
+
+Connection between modular interfaces inside of common parent module can be done with FIFO. One modular interface should have a FIFO instance and other modular interface should have a FIFO port (```sc_port< sct_fifo<> >```).
+The same can be done if the FIFO is instantiated in the parent module.
+
+![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_fifo_port.jpg)
+
+```cpp
+template<class T, unsigned N>
+struct A : public sc_module, sc_interface {
+   sct_fifo<T, N>    SC_NAMED(fifo);
+   ...
+};
+
+template<class T, unsigned N>
+struct B : public sc_module, sc_interface {
+   sc_port<sct_fifo<T, N>>    SC_NAMED(fifo_port);
+   ...
+};
+
+struct Parent : public sc_module{
+   A<int, 3>   SC_NAMED(a);
+   B<int, 3>   SC_NAMED(b);
+   SC_CTOR(Parent) {
+      b.fifo_port(a.fifo);    // Bind FIFO port to FIFO instance
+   }
+};
+```
 
 
 
