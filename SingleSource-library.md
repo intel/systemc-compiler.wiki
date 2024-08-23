@@ -100,14 +100,16 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 
 Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are used to add the channel to process sensitivity list. For target and initiator instead ```addTo``` operator ```<<``` can be used. For FIFO instead ```addToPut``` and ```addToGet``` operator ```<< fifo.PUT```, ```<< fifo.GET```, and ```<< fifo.PEEK``` can be used.
 
+
 ## Processes
 
 SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
- * ```SCT_METHOD(proc)``` -- creates combinational method process,
- * ```SCT_METHOD(proc, clk)``` and ```SCT_METHOD(proc, clk, rst)``` -- create sequential method process,
- * ```SCT_THREAD(proc, clk)``` and ```SCT_THREAD(proc, clk, rst)``` -- create sequential thread process.
+ * ```SCT_METHOD(proc)``` -- combinational method process,
+ * ```SCT_METHOD(proc, clk)``` -- sequential method process with synchronous reset,
+ * ```SCT_METHOD(proc, clk, rst)``` -- sequential method process with asynchronous reset,
+ * ```SCT_THREAD(proc, clk)``` and ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process.
 
-Sequential thread process created with ```SC_CTHREAD``` normally not used. 
+Thread process created with ```SC_CTHREAD``` is normally not used. 
 
 Difference between sequential method and thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset and body sections, and cannot have ```wait()``` calls.
 ```cpp
@@ -133,11 +135,11 @@ void seqThread() {
 ```
 
 
-All the channels used in a thread process should use the same clock and edge as the process sensitive. A channel could have different reset or reset level than thread process. If all the channels have different reset or reset level, process reset is specified with third parameter of ```SCT_THREAD``` macro.
+All the channels used in a thread process should use the same clock and edge as the process sensitive. A channel could have different reset or reset level than thread process. 
 
-If a thread process has reset signal, it should have the reset specification with ```async_reset_signal_is``` or/and ```sync_reset_signal_is```. A thread process should be sensitive to all single source channels accessed in its function code. If process is sensitive only to signal and input/output ports, the clock is provided with second parameter of ```SCT_THREAD``` macro.
+If a thread process has reset signal, it should have the reset specification with ```async_reset_signal_is``` or/and ```sync_reset_signal_is```. A thread process should be sensitive to all single source channels accessed in its function code. If process is sensitive only to signal and input/output ports, the clock is explicitly provided with second parameter of ```SCT_THREAD``` macro.
 
-Method process should be sensitive to all single source channels accessed in its function code. Method should not be sensitive to reset, as its provided implicitly through the channels used.
+Method process should be sensitive to all single source channels accessed in its function code. Combinational method should not be sensitive to reset, as its provided implicitly through the channels used.
 
 ```cpp
 template <class T>
@@ -159,7 +161,10 @@ class MyModule : public sc_module {
         SCT_METHOD(combMethod);                      // Combinational method
         sensitive << init;                           // No reset in sensitivity
 
-        SCT_METHOD(seqMethod, clk, nrst);            // Sequential method, clock and reset explicitly provided
+        SCT_METHOD(seqMethod, clk);                  // Sequential method with synchronous reset
+        sensitive << init;                           
+
+        SCT_METHOD(seqMethod, clk, nrst);            // Sequential method with asynchronous reset
         sensitive << init;                           
    }
 };
