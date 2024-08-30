@@ -38,7 +38,7 @@ SystemC is C++ based language specified by [IEEE 1666-2023](https://standards.ie
 
 SystemC is developed and supported by [Accellera Systems Initiative](https://www.accellera.org/). 
 
-The last available SystemC version is 3.0.0 RC available at [SystemC Community Portal](https://systemc.org/).
+The last available SystemC version 3.0.0 is available at [SystemC Community Portal](https://systemc.org/).
 
 ## Publications 
 
