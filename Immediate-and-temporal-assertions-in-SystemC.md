@@ -5,7 +5,6 @@ This page presents immediate and temporal assertions to extend existing assertio
 The implementation is available at https://github.com/intel/systemc-compiler/tree/main/components/common/sctcommon
  * sct_assert.h -- ```sct_assert``` function and ```SCT_ASSERT``` macros
  * sct_property.h -- assertion checker class
- * sct_property.cpp -- utility fuinctions
 
 
 ## Immediate assertions
