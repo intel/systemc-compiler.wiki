@@ -42,7 +42,7 @@ The last available SystemC version 3.0.0 is available at [SystemC Community Port
 
 ## Publications 
 
-* Single Source library for high-level modelling and hardware synthesis at DvCon Europe 2024 [presentation](https://easychair.org/my/slide_download.cgi?file=pdf&version=24019), [full paper](https://easychair.org/my/preprint_download_pdf?version=45879)
+* Single Source library for high-level modelling and hardware synthesis at DvCon Europe 2024 [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/slides_single_source_2024.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/preprint_single_source_2024.pdf)
 * Intel Compiler for SystemC and SystemC common library at CHIPS tech summit 2022, [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/common_library_2022.pdf) 
 * Temporal assertions in SystemC at DvCon'2020 and SystemC evolution day'2020  [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/sct_assert.pdf)
 * SystemC-to-Verilog Compiler: a productivity-focused tool for hardware design in cycle-accurate SystemC at DvCon'2019: [presentation](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc_slides.pdf), [full paper](https://github.com/intel/systemc-compiler/blob/main/doc/papers/icsc.pdf)
