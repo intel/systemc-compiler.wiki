@@ -97,6 +97,7 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 |                | ```void write(const T& val)``` | Write to the signal/register | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add signals to process sensitivity | 
 
+Functions ```peek```, ```get``` and ```b_get``` return by value. That is required because these functions implementations could have conditional returns, so there is no returned variable to be substituted in the generated SV.
 
 Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are used to add the channel to process sensitivity list. For target and initiator instead ```addTo``` operator ```<<``` can be used. For FIFO instead ```addToPut``` and ```addToGet``` operator ```<< fifo.PUT```, ```<< fifo.GET```, and ```<< fifo.PEEK``` can be used.
 
