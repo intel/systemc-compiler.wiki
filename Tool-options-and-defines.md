@@ -26,6 +26,7 @@ ICSC has several options, which can be specified as ```svc_target``` parameters:
 * ```UNSIGNED``` – unsigned mode for designs with unsigned arithmetic only, see more details below;
 * ```INIT_LOCAL_VARS``` – initialize non-initialized process local variables with zero to avoid latches, that related to CPP data types only, SC data types always initialized with 0;
 * ```INIT_RESET_LOCAL_VARS``` – initialize non-initialized clocked thread local variables declared in reset section with zero, that related to CPP data types only, SC data types always initialized with 0;
+* ```INIT_LOCAL_REGS``` – initialize local variables declared in CTHREAD main loop body in reset section with zero, that related to the variables which become registers;
 * ```PORT_MAP_GENERATE``` - generate port map file and top module wrapper with flatten port arrays, port map file used for SC/SV mixed language simulation, top module wrapper used for logic synthesis tools which do not support unpacked port array in top module interface;
 * ```NO_SVA_GENERATE``` – do not generate SVA from immediate and temporal [SystemC 
 assertions](../wiki/Assertions-in-SystemC), normally SVA are generated;
