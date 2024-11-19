@@ -75,10 +75,10 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 | sct_get_if<T>  | ```bool request()``` | Return true if the channel has request to get |
 |                | ```void reset_get()``` | Reset this channel |
 |                | ```void clear_get()``` | Clear (return back) request got in this cycle |
-|                | ```const T& peek()``` | Peek request, return current request data, if no request last data returned |
-|                | ```const T& get()``` | Non-blocking get request and remove it from the channel, return current request data, if no request last data returned |
+|                | ```T peek()``` | Peek request, return current request data, if no request last data returned |
+|                | ```T get()``` | Non-blocking get request and remove it from the channel, return current request data, if no request last data returned |
 |                | ```bool get(T& data, bool enable)``` | Non-blocking get request and remove it from the channel if ```enable``` is true, return true if there is a request and ```enable``` is true | 
-|                | ```const T& b_get()```  | May-blocking get request, could be used in THREAD process only |
+|                | ```T b_get()```  | May-blocking get request, could be used in THREAD process only |
 |                | ```void addTo(sc_sensitive& s)``` | Add get related signals to process sensitivity | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add get related signals to process sensitivity | 
 |                | ```void addPeekTo(sc_sensitive& s)``` | Add peek related signal to process sensitivity | 
@@ -96,8 +96,6 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 | sct_inout_if<T>| ```const T& read()``` | Read from the signal/register |
 |                | ```void write(const T& val)``` | Write to the signal/register | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add signals to process sensitivity | 
-
-Functions ```peek```, ```get``` and ```b_get``` return constant reference to speed up simulation. In a sequential thread process the returned reference should be used up to the next ```wait()``` statement only.
 
 Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are used to add the channel to process sensitivity list. For target and initiator instead ```addTo``` operator ```<<``` can be used. For FIFO instead ```addToPut``` and ```addToGet``` operator ```<< fifo.PUT```, ```<< fifo.GET```, and ```<< fifo.PEEK``` can be used.
 
