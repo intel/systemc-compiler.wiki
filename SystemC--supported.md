@@ -43,18 +43,19 @@ SC_MODULE(C) {
 
 1. Record is C++ (template)class/structure which is not SystemC module or modular interface. Record can be member of module/modular interface as well as local variables in process functions. Records intended to represent set of plain data fields.
 
-1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have members of C++/SC data types. Record cannot have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer or reference members. Record can have array members of C++/SC data types. Record cannot have array members of record. Record cannot have non-default copy/move constructors and operators.
+1. Records are supported with limitations. Record can have member functions and data members. Record member functions can contain ```wait()``` calls. Record can have members of C++/SC data types. Record cannot have another record members. Record cannot have signal/port or module/modular interface members. Record cannot have any pointer or reference members. Record can have array members of C++/SC data types. Record cannot have array members of record. 
 
 1. Record can have constructor, field in-place initialization and initializer list. Record constructor can contain function calls. Record field in-place initialization and constructor initializer list cannot contain function calls.
+Record cannot have non-default copy/move constructors and operators. Record can have user defined ```operator ==()``` which should have default semantic (required for record used as channel data type).
 
 1. Record can have one or multiple base classes. Record base class cannot have constructor body (constructor body should be empty), but can have initialization list and in-place initialization. Virtual functions in records are not supported.
 
-1. Signal/port can have record as its data type (12). Such record should have default constructor, ```operator ==()```, ```operator <<()``` and ```sc_trace()``` implemented. Record signal/port can be in left part of assignment if right part has: record variable, record default constructor, function call returns record, another signal/port variable of the same type.
+1. Channel/port can have record as its payload (12). Such record should have default constructor, ```operator ==()```, ```operator <<()``` and ```sc_trace()``` implemented. Record channel/port can be in left part of assignment if right part has: record variable, record default constructor, function call returns record, another channel/port variable of the same type. Record with base class can be used as channel payload.
 
 1. There is one top module in design. Top module can contains module instances as well as other fields. All instances are module fields, no global/namespace variables supported. Global/namespace constants supported.
 
-1. Module/modular interface/record non-static data members and static constant data members supported. Static non-constant data members not allowed. 
-Constant static array partially supported: one and multi-dimensional ```constexpr``` member static array supported with in-place initialization; one-dimensional ```const``` global array supported (11). 
+1. Module/modular interface/record non-static data members and static constant data members supported. Static non-constant data members including arrays  allowed, but limited to access in one process. 
+Constant static one and multi-dimensional arrays are supported: ```static constexpr``` member array with in-place initialization; ```const``` non-static member and global array with in-place initialization (11). 
 
 1. Module/modular interface/record static and non-static functions supported. Global/namespace functions supported. Recursive functions not supported. 
 
@@ -80,7 +81,7 @@ Constant static array partially supported: one and multi-dimensional ```constexp
 1. Function can have parameters and returned value. Function can have local variable of non-signal/non-port type. Local variables can be non-static or constant static. No static non-constant local variables allowed. 
 1. Function parameters can be passed by value, by reference, and by pointer, including pointer to channel. Constant reference parameter argument can be literal of the corresponding type.
 Function can return result by value only. Return by reference or by  pointer not supported. Function with return type ```void``` can use ```return``` statement without argument. 
-1. Record can be passed to function by value as well as by reference/constant reference. Record can be returned from function by value. Module or modular interface cannot be passed to or returned from function.
+1. Record can be passed to function by value as well as by reference/constant reference. Record can be returned from function by value only. Function cannot return record by non-constant or constant reference. Module or modular interface cannot be passed to or returned from function.
 1. Function with multiple ```return``` supported. Function ```return``` statement(s) is replaced with function result to variable assignment in SV code.  That leads to a function must have no code after ```return```. In particular, ```return``` statement in loop is not supported.  Function with return type void can have ```return``` statement(s) without argument. For ```return``` statement without argument no code is generated.
 1. Module member function can access this module fields and call functions. 
 1. Module member function can access a modular interface instance members. The accessed modular interface must be either child of the module or both of them must be modular interfaces instantiated in the same parent module. The accessed modular interface is flatten in its parent module.
@@ -198,13 +199,14 @@ void before_end_of_elaboration() override {
 (11) Static constant arrays
 ```cpp
 // Constant static arrays
-static const sc_int<5> g1[] = {1,2,3,4};                // OK
-static const sc_int<5> g2[2][2] = {{1,2},{3,4}};        // ERROR, no global 2D array supported
+static const sc_int<5> g1[4] = {1,2,3,4};                
+static const sc_int<5> g2[2][2] = {{1,2},{3,4}};        
 
 SC_MODULE(MyModule) {
-    static constexpr unsigned a[4] = {2,3,4,5};         // OK 
-    static constexpr unsigned b[2][2] = {{2,3},{4,5}};  // OK
-    static const sc_int<5> c[];  		        // ERROR, only constexpr static member array supported
+    static constexpr unsigned a[4] = {2,3,4,5};         
+    static constexpr unsigned b[2][2] = {{2,3},{4,5}};  
+    const unsigned c[4] = {2,3,4,5};  		        
+    const unsigned d[2][2] = {{2,3},{4,5}};  		
 }
 ```
 
@@ -220,6 +222,9 @@ Simple s = sig.read();
 sig.write(s);
 bool a = sig.read().a;
 ```
+
+
+
 
 ## Supported C++ and SystemC types
 
