@@ -25,7 +25,7 @@ $ export ICSC_HOME=/home/username/sc_tools     ## where /home/username is your h
 $ export CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES=/usr/include/c++/11   ## where C++ standard headers are installed (optional)*
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
-```*``` ```CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES``` is required if there are multiple C++ compilers or ICSC cannot find C++ standard headers.
+(```*```) ```CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES``` is required if there are multiple C++ compilers or ICSC cannot find C++ standard headers.
 
 If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/username/projects/``` instead of  ```/mnt/C/somefolder/```).
 
