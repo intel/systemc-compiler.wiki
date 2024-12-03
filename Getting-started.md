@@ -22,18 +22,7 @@ Default Ubuntu 20.04/22.04 C++ compiler is g++ 9.3.0/11.3.0 that works fine. Def
 Initial step before installation is to setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
 ```bash
 $ export ICSC_HOME=/home/username/sc_tools     ## where /home/username is your home folder
-$ export CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES=/usr/lib/gcc/x86_64-linux-gnu/11/include   ## where C++ standard headers are installed (optional)*
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
-```
-
-```CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES``` is required if there are multiple C++ compilers or if ICSC cannot find C++ standard headers. In the example above ```/usr/lib/gcc/x86_64-linux-gnu/11/include``` is correct path to the headers in Ubuntu 22.04 with ```gcc 11.4.0```. To get the header path in your Linux OS could use ``` `gcc -print-prog-name=cc1plus` -v```, first printed path is the correct one:
-```
-$ `gcc -print-prog-name=cc1plus` -v
-ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/11/include-fixed"
-#include "..." search starts here:
-#include <...> search starts here:
- /usr/lib/gcc/x86_64-linux-gnu/11/include     ## the header path you need
- /usr/include
 ```
 
 If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/username/projects/``` instead of  ```/mnt/C/somefolder/```).
