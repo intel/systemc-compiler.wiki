@@ -98,8 +98,6 @@ It works faster than ```install.sh``` which additionally does build and installa
 
 # First installation with install2.sh
 
-**Attention**: not ready for Version 1.6.1 yet.
-
 ## Reason
 
 In some environments, the system admin may require the installed files to be separate from the source code.
