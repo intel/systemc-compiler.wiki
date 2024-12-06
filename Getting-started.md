@@ -138,32 +138,38 @@ You can omit packages already compiled.
 ## Preparing dependencies
 
 It needs to have:
- * Protobuf version 3.6.1 or later, can be downloaded from https://github.com/protocolbuffers/protobuf/releases
- * LLVM 12.0.1 and Clang 12.0.1, can be downloaded from https://releases.llvm.org/download.html#12.0.1
+ * Protobuf version 3.19.4 or later, can be downloaded from https://github.com/protocolbuffers/protobuf/releases
+ * LLVM 18.1.8 and Clang 18.1.8, can be downloaded from https://releases.llvm.org/download.html#18.1.8
 
 Download Protobuf, LLVM and Clang into ```$ICSC_HOME``` folder.
 
 ### Building and installing Protobuf
 
-Download Protobuf version 3.6.1 or later from https://github.com/protocolbuffers/protobuf/releases into ```$ICSC_HOME``` folder.
+Download Protobuf version 3.19.4 or later from https://github.com/protocolbuffers/protobuf/releases into ```$ICSC_HOME``` folder.
 
 ```bash
-$ cd $ICSC_HOME/protobuf-3.13.0
+$ cd $ICSC_HOME/protobuf-3.19.4
 $ mkdir build && cd build
-$ cmake ../cmake/ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME -DBUILD_SHARED_LIBS=ON
+$ cmake ../cmake/ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME -DBUILD_SHARED_LIBS=ON 
+                  -Dprotobuf_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17
 $ make -j8
 $ make install
 ```
 
 ### Building and installing LLVM/Clang
 
-Download LLVM 12.0.1 and Clang 12.0.1 from https://releases.llvm.org/download.html#12.0.1 into ```$ICSC_HOME``` folder.
+Download LLVM 18.1.8, Clang 18.1.8 and Cmake 18.1.8 from https://releases.llvm.org/download.html#18.1.8 into ```$ICSC_HOME/build_deps``` folder.
 
 ```bash
-$ mv $ICSC_HOME/clang-12.0.1.src $ICSC_HOME/llvm-12.0.1.src/tools/clang
-$ cd $ICSC_HOME/llvm-12.0.1.src
-$ mkdir build && cd build
-$ cmake ../ -DLLVM_ENABLE_ASSERTIONS=ON -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
+$ cd $ICSC_HOME/build_deps
+$ mv clang-18.1.8.src clang
+$ mv cmake-18.1.8.src cmake
+$ cd llvm-18.1.8.src
+$ mkdir build -p && cd build
+$ cmake ../ -DLLVM_ENABLE_ASSERTIONS=ON -DLLVM_TARGETS_TO_BUILD=X86 
+            -DLLVM_ENABLE_PROJECTS=clang -DCMAKE_BUILD_TYPE=Release -G "Unix Makefiles" 
+            -DCMAKE_INSTALL_PREFIX=$ICSC_HOME -DGCC_INSTALL_PREFIX=$GCC_INSTALL_PREFIX 
+            -DCMAKE_CXX_STANDARD=17 -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_INCLUDE_TESTS=OFF
 $ make -j8
 $ make install
 ```
@@ -175,7 +181,7 @@ For release build use ```-fno-tree-vectorize``` to avoid bug in ```g++ 10.x``` a
 ```bash
 $ cd $ICSC_HOME/icsc
 $ mkdir build && cd build
-$ cmake ../ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME
+$ cmake ../ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$ICSC_HOME -DCMAKE_CXX_STANDARD=17
 $ make -j8
 $ make install
 ```
