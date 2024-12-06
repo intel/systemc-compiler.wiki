@@ -1,3 +1,8 @@
+### Version 1.6.10 (Dec`24)
+   * Record with base class can be used as channel payload
+   * Static and static const array in modular interface fixed
+   * Moved to SystemC 3.0.0 and Clang/LLVM 18
+
 ### Version 1.6.2 (Apr`24)
    * Big integer bug fixed in SystemC 3.0.0 RC
    * Error reports for incorrect sensitivity list improved
