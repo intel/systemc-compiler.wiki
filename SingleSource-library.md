@@ -765,47 +765,6 @@ void checkProc() {
 }
 ```
 
-Read register in thread process should be done carefully. If register value is checked to generate an output or change a state, it could lead to incorrect behavior in TLM, if there is no other activation source for the process. 
-
-```cpp
-sct_register<T>     cntr{“cntr”};
-sct_initiator<T>    init{"init"};
-explicit A(const sc_module_name& name) : sc_module(name) {
-    cntr.clk_nrst(clk, nrst);
-    init.clk_nrst(clk, nrst);
-    SCT_THREAD(cntrProc); sensitive << cntr << init;
-    async_reset_signal_is(nrst, 0);
-    // cntr is assigned in some method process 
-}
-
-// Probably incorrect version
-void cntrProc() {
-    init.reset_put();
-    wait();
-    while (true) {
-        if (cntr.read() > 10) {          // In TLM mode no process activation 
-           init.b_put(cntr.read());      // until cntr value changed
-        }
-        wait();
-    }
-}
-
-// Correct version
-void cntrProc() {
-    init.reset_put();
-    T lastCntr = 0;
-    wait();
-    while (true) {
-        // Request sent only when cntr value changed  
-        if (cntr.read() > 10 && cntr.read() != lastCntr) {
-           lastCntr = cntr.read();       
-           init.b_put(cntr.read());     
-        }
-        wait();
-    }
-}
-```
-The same problem is actual for ```sct_signal```.
 
 # Clock, clock gate and clock gate signal
 
@@ -1241,6 +1200,190 @@ void methProc() {
 ```
 
 See more examples at https://github.com/intel-innersource/frameworks.design.systemc.sct-common/tree/singlsrc_timed/test/records/
+
+
+
+# TLM mode
+
+## Difference between RTL and TLM simulations
+
+RTL simulation provides precise result and is equivalent to simulation of the generated SV. TLM simulation is approximate time, i.e. channels in TLM mode have implementation optimized for speed. 
+TLM FIFO is equivalent to RTL FIFO, so there is no difference. TLM Target/Initiator pair is equivalent to RTL only for default parameters (no always ready, no sync  registers, no FIFO added). If always ready used, sync registers, or FIFO added, TLM Target/Initiator pair differs from RTL one. 
+TLM Pipe is implemented as FIFO (```sct_prim_fifo```) that significantly differs from RTL implementation.
+
+TLM mode can be used whenever exact time of simulation events is not important. TLM mode can be used for functional modelling such as hardware or software debugging. For performance modelling TLM mode can be used if 100% precise result is not required, otherwise RTL mode should be used.
+
+
+## TLM mode process sensitivity
+
+If a design is used in TLM mode, it needs to ensure process sensitivity lists follow special rules. In TLM mode any process is activated by event notification from SingleSource channels and SystemC signals/ports. To catch an event notification, the correspondent process should be waiting for this event. That requires both of the following:
+1. All the events are added into process sensitivity list;
+1. Activated process goes to a next state where an event notification happens in some future. 
+
+To satisfy first condition is it enough to add all channels accessed in the process into process sensitivity list. The second condition is more tricky and requires analysis of all inter-process communications. Lets discuss the second condition in more details.
+
+Process activation events can be notified by the process itself and by other processes (for sequential process only). Other process notifies the events independently or in response to our process actions. The means any process activation should notify enough events (no event could be  enough) to get notification of its activation events back.
+
+Initiator, Target and FIFO notifies the sequential or combinational process which performs put or get one more time. In the next example ```threadProc``` executes infinitely by self-notification. That allows the process puts to non-full FIFO multiple times w/o get from this FIFO. 
+
+Sequential process example.
+```cpp
+// sct_single_fifo/method_test3.h
+void threadProc() {
+    fifo.reset_put();
+    wait();
+    while (true) {
+       fifo.b_put(val);    // Activate this process again and again
+       wait();
+    }
+}
+```
+Combinational process example.
+```cpp
+// sct_single_fifo/method_test3.h
+void methPutProc() {
+    mfifo.reset_put();
+    if (mfifo.ready()) mfifo.put(val);
+}
+
+void methGetProc() {
+    mfifo.reset_get();
+    // Do nothing to let @methPutProc fill the FIFO
+}
+```
+
+
+In the following example there are two processes which activates one to each other through the FIFO. In ```producerProc``` the FIFO is accessed to notify the event for ```consumerProc``` in state 0 and 1. ```consumerProc``` is activated by the FIFO event and access (get) the FIFO which notifies ```producerProc``` back. In state 2 where no event is notified, so ```consumerProc``` is not activated and ```producerProc``` is not activated more -- simulation hangs up. 
+
+```cpp
+struct Top : public sc_module {
+    sct_fifo<T, 2>      fifo{"fifo", 1};     // Pipelining register for request
+    explicit Top(const sc_module_name& name) : sc_module(name) {
+        fifo.clk_nrst(clk, nrst);
+        SC_THREAD(producerProc); sensitive << fifo.PUT;   // Process puts to FIFO
+        async_reset_signal_is(nrst, 0);
+        SC_METHOD(consumerProc); sensitive << fifo.GET;   // Process gets from FIFO   
+    } 
+}
+
+void producerProc() {
+    fifo.reset_put();
+    wait();      // STATE 0
+    while (true) {
+       if (fifo.ready()) {           
+          fifo.put(getSomeVal());
+       }
+       wait();   // STATE 1
+       // Do nothing, no event notified this cycle
+       wait();   // STATE 2
+    }
+}
+void consumerProc() {
+    fifo.reset_get();
+    if (fifo.request()) {
+       doSomething(fifo.get());
+    }
+}
+```
+
+The next example demonstrates sequential process which activates itself with FIFO channel. Any put and get to/from the FIFO notifies the event to activate the process. In this process any value except ```42``` is put to the FIFO. If value is ```42```, nothing is put and no event is notified, so the process is not activated and simulation hangs up.
+
+```cpp
+struct Top : public sc_module {
+    sct_fifo<T, 5>      fifo{"fifo"};
+    explicit Top(const sc_module_name& name) : sc_module(name) {
+        fifo.clk_nrst(clk, nrst);
+        SC_THREAD(storeProc); sensitive << fifo;  // Process puts and gets to FIFO
+        async_reset_signal_is(nrst, 0);
+    }
+}
+
+void storeProc() {
+    fifo.reset();
+    wait();
+    while (true) {
+       T val = getSomeValue();
+       if (fifo.ready() && val != 42) {   
+          fifo.put();
+       } else {
+          // Do nothing if @val is 42, no event notified this cycle
+       }  
+       wait();
+       if (fifo.request()) {
+          doSomething(fifo.get());
+       }
+    }
+}
+
+``` 
+
+The next example shows how to create a counter process with signal channel only. Using ```sct_signal``` instead of ```sc_signal``` is required to avoid process is sensitive to it in RTL mode.
+
+```cpp
+struct Top : public sc_module {
+    sct_signal<T>      cnt{"cnt"};
+    explicit Top(const sc_module_name& name) : sc_module(name) {
+        SCT_THREAD(cntProc, clk.pos());     // Second parameter required for RTL mode to know clock edge 
+        sensitive << cnt;                   // Process read and write signal
+        async_reset_signal_is(nrst, 0);
+    }
+}
+
+void cntProc() {
+    cnt = 0;
+    wait();
+    while (true) {
+       // Updating @cnt notifies the process itself 
+       cnt = (cnt.read() != 255) ? cnt.read() + 1 : 0;
+       wait();
+    }
+}
+
+``` 
+
+A typical mistake in TLM mode is waiting for negotiation of a channels ready or request. In the example below, if the FIFO is ready no event is notified. As soon as FIFO could be ready more than one cycle, that could leads to simulation hangs up.
+
+```cpp
+void storeProc() {
+    fifo.reset();
+    wait();
+    while (true) {      
+       ...
+       if (!fifo.ready()) { 
+          // Do something that activates other processes
+       } else {
+          // Do nothing, no event notified this cycle
+       }  
+       wait();
+    }
+}
+
+``` 
+
+Joining multiple request and ready channel status in one condition normally is correct.
+```cpp
+   ...
+   if (fifo.ready() && init.request()) { 
+       // Do something that activates other processes
+   } else {
+       // Do nothing, no event notified this cycle
+   }  
+   ...
+```
+
+As soon as timing diagram in TLM mode can differ from RTL mode, it is prohibited to process logic assumes the specific number of cycles. 
+Instead of that, process logic and process interconnect should based on operations with channels. The following example has a magic wait which can lead to different result in RTL and TLM modes.
+
+```cpp
+   ...
+   if (fifo.ready()) {
+      wait(3);       // Can lead to incorrect results
+      fifo.get();
+   }
+   ...
+```
+
+
 
 # Debug
 
