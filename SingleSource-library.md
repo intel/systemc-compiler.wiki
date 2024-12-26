@@ -553,11 +553,14 @@ sct_fifo(const sc_module_name& name,
 
 Minimal FIFO size to provide full throughput depends on process types and request/response kind. In the table below minimal required FIFO sizes to provide full throughput are given. 
 
+Using FIFO in method process(es) with both ```sync_valid``` and ```sync_ready``` set to ```0``` is prohibited as that results in combinational loop. 
+Using FIFO in one method process is allowed with ```sync_valid``` and ```sync_ready``` both set to ```1``` only. If ```sync_valid``` or ```sync_ready``` set to ```0```, such FIFO can be used in two different method processes.
+
 | Initiator process | Target process | sync_valid | sync_ready |  Minimal FIFO size |
 | --------- | ------- | -------- | ---------- | ------- |
-| method | method | 0 | 0 | 1 |
-| method | method | 0 | 1 | 1 |
-| method | method | 1 | 0 | 1 |
+| method | method | 0 | 0 | prohibited |
+| method | method | 0 | 1 | 1, two processes |
+| method | method | 1 | 0 | 1, two processes |
 | method | method | 1 | 1 | 2 |
 | method | thread | 0 | 0 | 1 |
 | method | thread | 0 | 1 | 2 |
