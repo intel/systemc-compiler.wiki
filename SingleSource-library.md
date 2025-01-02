@@ -1,11 +1,11 @@
 # Introduction 
 
-SingleSource library consists of communication channels which implements SC interfaces. There are nine main channels in the library.
+SingleSource library consists of communication channels which implements SC interfaces. 
 
 ![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_channels.jpg)
 
-Target and Initiator are intended to connect two SC modules with 1:1 connection. Multi-target and Multi-initiator modules provides 1:N connection to connect multiple SC modules. FIFO is intended to connect two processes in the same module or to serve as a buffer for one process.  
-On-die port represents any external port to connect SC design to other IPs or fabric. Memory represents any kinds of on-chip SRAM, RF or ROM memory. Register is used to add state for METHOD process. The common use cases of the modules are given in the picture below.
+Target and Initiator are intended to connect two SC modules with 1:1 connection. FIFO is intended to connect two processes in the same module or to serve as a buffer for one process. Buffer is a fast version of FIFO to be used in sequential process(es) only. Pipe can be used to pipeline computation for multiple cycles. 
+Register is used to add state for METHOD process. The common use cases of the modules are given in the picture below.
 
 ![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_usage.jpg)
 
