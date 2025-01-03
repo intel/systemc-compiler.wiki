@@ -103,15 +103,22 @@ Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are us
 
 ## Processes
 
-SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
- * ```SCT_METHOD(proc)``` -- combinational method process,
+SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. 
+It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
+ * ```SCT_THREAD(proc, clk)``` -- combinational method process, same as ```SC_METHOD```,
  * ```SCT_METHOD(proc, clk)``` -- sequential method process with synchronous reset,
  * ```SCT_METHOD(proc, clk, rst)``` -- sequential method process with asynchronous reset,
- * ```SCT_THREAD(proc, clk)``` and ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process.
+ * ```SCT_THREAD(proc)``` -- sequential thread process, same as ```SC_THREAD```,
+ * ```SCT_THREAD(proc, clk)``` -- sequential thread process, if it is sensitive to ```sct_signal```(s) and other SS channels,
+ * ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process, if it is sensitive to ```sct_signal```(s) only.
 
-Thread process created with ```SC_CTHREAD``` is normally not used. 
+In most cases ```SCT_THREAD(proc)``` and ```SCT_THREAD(proc)``` are used.
+To create a sequential process sensitive to ```sct_signal``` it needs to use ```SCT_THREAD``` macro with 2 or 3 parameters (required to provide clock period to ```sct_signal```). 
+Sequential process created with ```SC_CTHREAD``` is not used as soon as it does not support data-driven activation which is required for TLM mode. 
 
-Difference between sequential method and thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset and body sections, and cannot have ```wait()``` calls.
+Difference between sequential method and thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset and body sections, and 
+cannot have ```wait()``` calls.
+
 ```cpp
 void combMethod() {
    // combinational logic ...
@@ -150,21 +157,21 @@ class MyModule : public sc_module {
    sct_signal<T>    s{"s"};
 
    explicit MyModule(const sc_module_name& name) : sc_module(name) {
-        SC_THREAD(seqThread); 
+        SC_THREAD(seqThread1); 
         sensitive << targ;                           // Clock and reset taken from @targ
         async_reset_signal_is(nrst, 0);              // Reset specification required
 
-        SCT_THREAD(seqThread, clk, nrst);            // Sequential thread, clock and reset explicitly provided
-        sensitive << targ;
+        SCT_THREAD(seqThread2, clk, nrst);           // Sequential thread, clock and reset explicitly provided
+        sensitive << s;
         async_reset_signal_is(nrst, 0);              // Reset specification required 
 
         SCT_METHOD(combMethod);                      // Combinational method
         sensitive << init;                           // No reset in sensitivity
 
-        SCT_METHOD(seqMethod, clk);                  // Sequential method with synchronous reset
+        SCT_METHOD(seqMethod1, clk);                 // Sequential method with synchronous reset
         sensitive << init;                           
 
-        SCT_METHOD(seqMethod, clk, nrst);            // Sequential method with asynchronous reset
+        SCT_METHOD(seqMethod2, clk, nrst);           // Sequential method with asynchronous reset
         sensitive << init;                           
    }
 };
