@@ -35,8 +35,8 @@ Approximate time simulation is data-driven, there are no clock events.
 ## Library defines
 ```SCT_TLM_MODE``` could be provided as compile definition: if ```SCT_TLM_MODE``` defined TLM mode is used, RTL mode is used otherwise.
 
-There are multiple options for clock/reset levels:
-  * ```SCT_CMN_TRAITS``` -- clock edge and reset level, one of six following options:
+There are multiple options for clock/reset levels. 
+```SCT_CMN_TRAITS``` -- clock edge and reset level, one of six following options:
   * ```SCT_POSEDGE_NEGRESET``` -- positive clock edge, negative reset level 
   * ```SCT_POSEDGE_POSRESET``` -- positive clock edge, positive reset level
   * ```SCT_NEGEDGE_NEGRESET``` -- negative clock edge, negative reset level
@@ -44,7 +44,7 @@ There are multiple options for clock/reset levels:
   * ```SCT_BOTHEDGE_NEGRESET``` -- both clock edges, negative reset level
   * ```SCT_BOTHEDGE_POSRESET``` -- both clock edges, positive reset level
 
-Usually, positive clock edge and negative reset level are used. That is provided by define ```SCT_CMN_TRAITS```: 
+By default, positive clock edge and negative reset level are used. That is provided by define ```SCT_CMN_TRAITS```: 
 ```cpp
 #ifndef SCT_CMN_TRAITS
   #define SCT_CMN_TRAITS SCT_POSEDGE_NEGRESET
