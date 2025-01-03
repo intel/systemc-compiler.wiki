@@ -103,7 +103,7 @@ Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are us
 
 ## Processes
 
-SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. 
+SystemC design with single source library can use combinational and sequential processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. 
 It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
  * ```SCT_METHOD(proc)``` -- combinational method process, same as ```SC_METHOD```,
  * ```SCT_METHOD(proc, clk)``` -- sequential method process with synchronous reset,
@@ -114,15 +114,17 @@ It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of
 
 In most cases ```SCT_THREAD(proc)``` and ```SCT_THREAD(proc)``` are used.
 To create a sequential process sensitive to ```sct_signal``` it needs to use ```SCT_THREAD``` macro with 2 or 3 parameters (required to provide clock period to ```sct_signal```). 
+
 Sequential process created with ```SC_CTHREAD``` is not used as soon as it does not support data-driven activation which is required for TLM mode. 
 
-Difference between sequential method and thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset and body sections, and 
-cannot have ```wait()``` calls.
+Difference between sequential method and sequential thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset and body sections, and cannot have ```wait()``` calls.
 
 ```cpp
+// Combinational method process
 void combMethod() {
    // combinational logic ...
 }
+// Sequential method process
 void seqMethod() {
    if (rst) {
       // reset logic ...
@@ -130,6 +132,7 @@ void seqMethod() {
       // sequential logic ...
    }
 }
+// Sequential thread process
 void seqThread() {
    // reset logic
    wait();
@@ -141,8 +144,7 @@ void seqThread() {
 }
 ```
 
-
-All the channels used in a thread process should use the same clock and edge as the process sensitive. A channel could have different reset or reset level than thread process. 
+All the channels used in a thread process should use the same clock and clock edge as the process sensitive. A channel could have different reset or reset level than thread process. 
 
 If a thread process has reset signal, it should have the reset specification with ```async_reset_signal_is``` or/and ```sync_reset_signal_is```. A thread process should be sensitive to all single source channels accessed in its function code. If process is sensitive only to signal and input/output ports, the clock is explicitly provided with second parameter of ```SCT_THREAD``` macro.
 
@@ -157,21 +159,25 @@ class MyModule : public sc_module {
    sct_signal<T>    s{"s"};
 
    explicit MyModule(const sc_module_name& name) : sc_module(name) {
-        SC_THREAD(seqThread1); 
+        SC_THREAD(seqThread); 
         sensitive << targ;                           // Clock and reset taken from @targ
         async_reset_signal_is(nrst, 0);              // Reset specification required
 
-        SCT_THREAD(seqThread2, clk, nrst);           // Sequential thread, clock and reset explicitly provided
-        sensitive << s;
+        SCT_THREAD(seqThread, clk);                  // Sequential thread sensitive to signal @s and @targ, clock explicitly provided 
+        sensitive << targ << s;                              
         async_reset_signal_is(nrst, 0);              // Reset specification required 
 
-        SCT_METHOD(combMethod);                      // Combinational method
+        SCT_THREAD(seqThread, clk, nrst);            // Sequential thread sensitive to signal @s only, clock and reset explicitly provided 
+        sensitive << s;                              
+        async_reset_signal_is(nrst, 0);              // Reset specification required 
+
+        SC_METHOD(combMethod);                       // Combinational method
         sensitive << init;                           // No reset in sensitivity
 
-        SCT_METHOD(seqMethod1, clk);                 // Sequential method with synchronous reset
+        SCT_METHOD(seqMethod, clk);                  // Sequential method with synchronous reset
         sensitive << init;                           
 
-        SCT_METHOD(seqMethod2, clk, nrst);           // Sequential method with asynchronous reset
+        SCT_METHOD(seqMethod, clk, nrst);            // Sequential method with asynchronous reset
         sensitive << init;                           
    }
 };
