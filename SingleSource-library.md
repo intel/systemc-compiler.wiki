@@ -109,7 +109,7 @@ It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of
  * ```SCT_METHOD(proc, clk)``` -- sequential method process with synchronous reset,
  * ```SCT_METHOD(proc, clk, rst)``` -- sequential method process with asynchronous reset,
  * ```SCT_THREAD(proc)``` -- sequential thread process, same as ```SC_THREAD```,
- * ```SCT_THREAD(proc, clk)``` -- sequential thread process, if it is sensitive to one or more ```sct_signal``` and other SS channels,
+ * ```SCT_THREAD(proc, clk)``` -- sequential thread process, if it is sensitive to one or more ```sct_signal``` and other SingleSource channels,
  * ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process, if it is sensitive to one or more ```sct_signal``` only.
 
 In most cases ```SCT_THREAD(proc)``` and ```SCT_THREAD(proc)``` are used.
@@ -944,7 +944,7 @@ If reset control thread is sensitive to any channels, it should be ```SCT_THREAD
 ```cpp
 SC_MODULE(A) {
    SC_CTOR(A) {
-       // Thread sensitive to SS channels
+       // Thread sensitive to SingleSource channels
         SCT_THREAD(resetProc, clk);
         #ifndef SCT_TLM_MODE
             dont_initialize();
