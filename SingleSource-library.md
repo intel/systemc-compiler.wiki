@@ -1,17 +1,18 @@
 # Introduction 
 
-SingleSource library consists of communication channels which implements SC interfaces. 
+SingleSource library consists of communication channels with functional interfaces. 
 
 ![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_channels.jpg)
 
-Target and Initiator are intended to connect two SC modules with 1:1 connection. FIFO is intended to connect two processes in the same module or to serve as a buffer for one process. Buffer is a fast version of FIFO to be used in sequential process(es) only. Pipe can be used to pipeline computation for multiple cycles. 
-Register is used to add state for METHOD process. The common use cases of the modules are given in the picture below.
+Target and Initiator in pair connect two processes in different modules. FIFO connects two processes in the same module as well as serves as a storage for one process. Buffer is a fast version of FIFO to be used in sequential process(es) only. Pipe is used to pipeline computation for multiple cycles. 
+Register adds state for combinational process.
 
 ![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_usage.jpg)
 
 The Single Source modules work in two modes: cycle accurate (RTL) and approximate time (TLM). 
 Cycle accurate _RTL mode_ intended for hardware synthesis. In RTL mode the modules provide cycle accurate simulation.
-Approximate time _TLM (Transaction Level Modelling) mode_ provide fast simulation, intended for virtual prototyping. In TLM mode the modules provide approximate time simulation, there is no clock. Simulation is request-driven, executed in ordered delta-cycles (DC). 
+Approximate time _TLM (Transaction Level Modelling) mode_ provides fast simulation, intended for functional and performance simulation. 
+Approximate time simulation is data-driven, there are no clock events.
 
 ## Library files
 * sct_common.h -- includes of all library headers and adds using namespace ```sct``` 
