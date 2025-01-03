@@ -92,13 +92,15 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 |                | ```void addTo(sc_sensitive& s)``` | Add put and get related signal to process sensitivity |
 |                | ```void addToPut(sc_sensitive& s)``` | Add put related signals to process sensitivity |
 |                | ```void addToGet(sc_sensitive& s)``` | Add get related signals to process sensitivity |
+|                | ```void addToGet(sc_sensitive& s)``` | Add get related signals to process sensitivity |
 | sct_in_if<T>   | ```const T& read()``` | Read from the signal/register |
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add signals to process sensitivity | 
 | sct_inout_if<T>| ```const T& read()``` | Read from the signal/register |
 |                | ```void write(const T& val)``` | Write to the signal/register | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add signals to process sensitivity | 
 
-Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are used to add the channel to process sensitivity list. For target and initiator instead ```addTo``` operator ```<<``` can be used. For FIFO instead ```addToPut``` and ```addToGet``` operator ```<< fifo.PUT```, ```<< fifo.GET```, and ```<< fifo.PEEK``` can be used.
+Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are used to add the channel to process sensitivity list. Instead of ```addTo``` ```operator <<``` can be used. Instead of ```addToPut``` and ```addToGet``` ```operator <<``` for  ```fifo.PUT``` and ```<< fifo.GET``` can be used.
+There is also ```operator <<``` for  ```fifo.PEEK``` to add the FIFO for peek only.
 
 
 ## Processes
