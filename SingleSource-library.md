@@ -105,7 +105,7 @@ Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are us
 
 SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. 
 It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
- * ```SCT_THREAD(proc, clk)``` -- combinational method process, same as ```SC_METHOD```,
+ * ```SCT_METHOD(proc)``` -- combinational method process, same as ```SC_METHOD```,
  * ```SCT_METHOD(proc, clk)``` -- sequential method process with synchronous reset,
  * ```SCT_METHOD(proc, clk, rst)``` -- sequential method process with asynchronous reset,
  * ```SCT_THREAD(proc)``` -- sequential thread process, same as ```SC_THREAD```,
