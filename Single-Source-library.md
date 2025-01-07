@@ -1,6 +1,6 @@
 # Introduction 
 
-SingleSource library consists of communication channels with functional interfaces. 
+Single Source library consists of communication channels with functional interfaces. 
 
 ![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_channels.jpg)
 
