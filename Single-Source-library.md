@@ -104,28 +104,26 @@ Instead of ```addTo```  - ```operator <<``` can be used. Instead of ```addToPut`
 
 ## Processes
 
-SystemC design with single source library can use combinational and sequential processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. 
-It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
- * ```SCT_METHOD(proc)``` -- combinational method process, same as ```SC_METHOD```,
+SystemC design with single source library can use method and thread processes created with ```SC_METHOD``` and ```SC_THREAD``` correspondently. It is recommended to use ```SCT_METHOD``` and ```SCT_THREAD``` macros instead of them: 
+ * ```SCT_METHOD(proc)``` -- combinational method process, same as ```SC_METHOD(proc)```,
  * ```SCT_METHOD(proc, clk)``` -- sequential method process with synchronous reset,
  * ```SCT_METHOD(proc, clk, rst)``` -- sequential method process with asynchronous reset,
- * ```SCT_THREAD(proc)``` -- sequential thread process, same as ```SC_THREAD```,
- * ```SCT_THREAD(proc, clk)``` -- sequential thread process, if it is sensitive to one or more ```sct_signal``` and other SingleSource channels,
- * ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process, if it is sensitive to one or more ```sct_signal``` only.
+ * ```SCT_THREAD(proc)``` -- sequential thread process, same as  ```SC_THREAD(proc)```,
+ * ```SCT_THREAD(proc, clk)``` -- sequential thread process with explicit clock,
+ * ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process with explicit clock/reset.
 
-In most cases ```SCT_THREAD(proc)``` and ```SCT_THREAD(proc)``` are used.
-To create a sequential process sensitive to ```sct_signal``` it needs to use ```SCT_THREAD``` macro with 2 or 3 parameters (required to provide clock period to ```sct_signal```). 
+```SCT_METHOD(proc)``` creates a combinational process operates with single source channels, signals/ports. 
+```SCT_METHOD(proc, clk)``` and ```SCT_METHOD(proc, clk, rst)``` creates a sequential method process.
+```SCT_THREAD(proc)``` creates a sequential process operates with single source channels only. 
+```SCT_THREAD(proc, clk)``` creates a process operates with single source channels and reads single source signals (```sct_signal```) / ports (```sct_in```/```sct_out```).
+```SCT_THREAD(proc, clk, rst)``` creates **a universal sequential process** which can access single source channels and/or reads single source signals (```sct_signal```) / ports (```sct_in```/```sct_out```).
+```SC_CTHREAD``` macro is normally not used. 
 
-Sequential process created with ```SC_CTHREAD``` is not used as soon as it does not support data-driven activation which is required for TLM mode. 
-
-Difference between sequential method and sequential thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset and body sections, and cannot have ```wait()``` calls.
-
+Difference between sequential method and thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset section and sequential logic section, and cannot have ```wait()``` calls.
 ```cpp
-// Combinational method process
 void combMethod() {
    // combinational logic ...
 }
-// Sequential method process
 void seqMethod() {
    if (rst) {
       // reset logic ...
@@ -133,23 +131,23 @@ void seqMethod() {
       // sequential logic ...
    }
 }
-// Sequential thread process
 void seqThread() {
    // reset logic
    wait();
    while (true)
       // sequential logic ...
       wait();         
+      // optional sequential logic ...
       // multiple wait() calls allowed
    }
 }
 ```
 
-All the channels used in a thread process should use the same clock and clock edge as the process sensitive. A channel could have different reset or reset level than thread process. 
+Clock and reset levels for a process are specified by ```SCT_CMN_TRAITS``` if clock/reset are explicitly provided. Otherwise clock and reset levels are taken from channels in the sensitivity list. Channels obtains clock and reset levels from ```SCT_CMN_TRAITS``` by default, that can be changed for individual channels.
+All the channels used in a sequential process should use the same clock and edge as the process sensitive. A channel could have different reset or reset level than the process. 
+If a thread process has reset signal(s), it should have the reset specification with ```async_reset_signal_is``` or/and ```sync_reset_signal_is```. 
 
-If a thread process has reset signal, it should have the reset specification with ```async_reset_signal_is``` or/and ```sync_reset_signal_is```. A thread process should be sensitive to all single source channels accessed in its function code. If process is sensitive only to signal and input/output ports, the clock is explicitly provided with second parameter of ```SCT_THREAD``` macro.
-
-Method process should be sensitive to all single source channels accessed in its function code. Combinational method should not be sensitive to reset, as its provided implicitly through the channels used.
+Any process should be sensitive to all single source channels accessed and to all single source signals (```sct_signal```) / ports (```sct_in```/```sct_out```) read in its function code. Combinational method should be also sensitive to all SystemC signals (```sc_signal```) and ports (```sc_in```/```sc_out```) read in its function code. A process is never sensitive to reset.
 
 ```cpp
 template <class T>
@@ -160,19 +158,7 @@ class MyModule : public sc_module {
    sct_signal<T>    s{"s"};
 
    explicit MyModule(const sc_module_name& name) : sc_module(name) {
-        SC_THREAD(seqThread); 
-        sensitive << targ;                           // Clock and reset taken from @targ
-        async_reset_signal_is(nrst, 0);              // Reset specification required
-
-        SCT_THREAD(seqThread, clk);                  // Sequential thread sensitive to signal @s and @targ, clock explicitly provided 
-        sensitive << targ << s;                              
-        async_reset_signal_is(nrst, 0);              // Reset specification required 
-
-        SCT_THREAD(seqThread, clk, nrst);            // Sequential thread sensitive to signal @s only, clock and reset explicitly provided 
-        sensitive << s;                              
-        async_reset_signal_is(nrst, 0);              // Reset specification required 
-
-        SC_METHOD(combMethod);                       // Combinational method
+        SCT_METHOD(combMethod);                      // Combinational method, same as SC_METHOD
         sensitive << init;                           // No reset in sensitivity
 
         SCT_METHOD(seqMethod, clk);                  // Sequential method with synchronous reset
@@ -180,6 +166,18 @@ class MyModule : public sc_module {
 
         SCT_METHOD(seqMethod, clk, nrst);            // Sequential method with asynchronous reset
         sensitive << init;                           
+
+        SCT_THREAD(seqThread);                       // Sequential thread, sensitive to @sct_target only
+        sensitive << targ;                           // Clock and reset taken from @sct_target
+        async_reset_signal_is(nrst, 0);              // Reset specification required
+
+        SCT_THREAD(seqThread, clk);                  // Sequential thread, sensitive to @sct_target and @sct_signal
+        sensitive << targ << s;                      // Clock is explicitly provided for @sct_signal
+        async_reset_signal_is(nrst, 0);              // Reset specification required
+
+        SCT_THREAD(seqThread, clk, nrst);            // Most universal sequential thread, sensitive to @sct_signal here
+        sensitive << s;                              // Clock and reset are explicitly provided
+        async_reset_signal_is(nrst, 0);              // Reset specification still required
    }
 };
 
@@ -536,6 +534,44 @@ class Top {
 ```
 
 In RTL mode ```sct_signal``` is based on ```sc_signal```, ```sct_in```/```sct_out``` are based on ```sc_in```/```sc_out```.
+
+
+## Level-enable signal and ports
+
+Level enable signal is often used by one process to make another process does some actions. The signal is usually boolean type. It can have a specific level (usually high) for one or several cycle that means some action to be done. Such behavior work well in cycle accurate mode, but for fast simulation mode requires event notification at every cycle. To support this event notification ```sct_signal``` and ```sct_in```/```sct_out``` have second template parameter ```ENABLE_EVENT```. Also special level-enable signal and ports of boolean type are introduced: ```sct_enable_signal```, ```sct_enable_in```, and ```sct_enable_out```. 
+Level-enable singal in fast simulation mode notifies event to wake a sensitive thread process every clock cycle which is taken from the process. Combinational method process cannot be sensitive for such a signal or port.
+
+In the following example producer process send multiple sequenced event.  
+```cpp
+SC_MODULE(MyModule) {
+    sct_target<unsigned>      SC_NAMED(targ);
+    SC_CTOR(MyModule) {
+        SCT_THREAD(producer, clk, nrst); 
+        sensitive << enable << targ;
+        async_reset_signal_is(nrst, 0);
+        SCT_THREAD(consumer, clk, nrst); 
+        sensitive << enable;
+        async_reset_signal_is(nrst, 0);
+    }
+    sct_enable_signal   SC_NAMED(enable);
+    void producer() {
+        targ.reset_get(); enable = 0;
+        wait();
+        while (true) {
+            unsigned N = targ.b_get();
+            enable = 1;
+            while (N--) wait();
+            enable = 0;
+            wait();
+        }
+    }
+    void consumer() {
+        wait();
+        while (true) {
+            if (enable) {...};  // Do something
+            wait();
+}}}
+```
 
 # FIFO
 
