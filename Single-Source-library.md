@@ -633,7 +633,7 @@ FIFO could be used for processes communication instead of set of signals. FIFO h
 
 ```cpp
 struct Top : public sc_module {
-    sct_fifo<T, 2>      fifo{"fifo", 1};     // Pipelining register for request
+    sct_fifo<T, 2>      fifo{"fifo", 0, 1};     // Pipelining register for response
     explicit Top(const sc_module_name& name) : sc_module(name) {
         fifo.clk_nrst(clk, nrst);
         SC_THREAD(producerProc); sensitive << fifo.PUT;   // Process puts to FIFO
