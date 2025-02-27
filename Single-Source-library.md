@@ -599,6 +599,7 @@ sct_fifo(const sc_module_name& name,
          bool init_buffer = 0)      // Initialize all buffer elements with zeros in reset
                                     // First element to get is always initialized to zero 
 ```
+Using synchronous register in request path (```sync_valid```) not allowed if put process is sequential thread or method. Using synchronous register in response path (```sync_ready```) not allowed if get process is sequential thread or method. That is required to have equivalent behavior in the generated SV code. 
 
 ### Minimal FIFO size required
 
@@ -614,17 +615,17 @@ Using FIFO in one method process is allowed with ```sync_valid``` and ```sync_re
 | method | method | 1 | 0 | 1, two processes |
 | method | method | 1 | 1 | 2 |
 | method | thread | 0 | 0 | 1 |
-| method | thread | 0 | 1 | 2 |
 | method | thread | 1 | 0 | 2 |
-| method | thread | 1 | 1 | 3 |
+| method | thread | 0 | 1 | not supported |
+| method | thread | 1 | 1 | not supported |
 | thread | method | 0 | 0 | 1 |
 | thread | method | 0 | 1 | 2 |
-| thread | method | 1 | 0 | 2 |
-| thread | method | 1 | 1 | 3 |
+| thread | method | 1 | 0 | not supported |
+| thread | method | 1 | 1 | not supported |
 | thread | thread | 0 | 0 | 2 |
-| thread | thread | 0 | 1 | 3 |
-| thread | thread | 1 | 0 | 3 |
-| thread | thread | 1 | 1 | 4 |
+| thread | thread | 0 | 1 | not supported |
+| thread | thread | 1 | 0 | not supported |
+| thread | thread | 1 | 1 | not supported |
 
 ### Using FIFO for inter-process communication
 
