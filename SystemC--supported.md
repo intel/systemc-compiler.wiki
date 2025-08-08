@@ -73,7 +73,8 @@ Constant static one and multi-dimensional arrays are supported: ```static conste
 
 1. Result of operation in generated SV is the same as in correspondent operation in SC code. That means simulation results are equivalent. Only one exception is bitwise not ```~``` for C++ boolean type. As C++ boolean in promoted to ```int```, in bitwise operator all bits are considered that leads to different semantic than in generated SV. Therefore bitwise not ```~``` is prohibited for boolean argument, use logical not ```!``` instead (3).
 1. There are several operations where SystemC and SV have different rules for left operand cast: ```>>```, ```/```, ```%```. These operations cannot have as left operand expression with ```sc_bigint```/```sc_biguint``` variables or signals. Single ```sc_bigint```/```sc_biguint``` variable or signal/port object can be used there (4).
-1. Operations with SC unsigned type arguments can lead to overflow. Using such expressions as part of another expression can lead to non-equivalent simulation results (5). It is recommended to cast such expressions to desired width. 
+1. Operations with SC and C++ data type arguments can lead to overflow. Using such expressions as part of another expression can lead to non-equivalent simulation results. It is recommended to explicitly cast such expressions to the desired width. 
+Left shift for C++ data types is cyclic which is not supported in the generated SV code. Therefore left shift overflow for C++ data type is prohibited (5).
 
 1. Pointers are supported. Pointers are normally initialized at elaboration phase and de-referenced in process body. Pointer dereference ```*``` and ```->``` supported.  Pointer comparison supported. Obtaining object address with ```&``` is not supported. Operator ```new```/```new[]``` and operator ```delete```/```delete[]``` not supported. 
 1. Local pointers to non-port/non-channel object supported. Local pointer to port/signal not supported. Pointer assignment is supported at local pointer variable declaration only. Local pointer without declaration allowed, but makes no sense. 
@@ -150,10 +151,12 @@ auto e = b >> 8;        // OK: single sc_biguint variable used
 
 (5) Example for expression with overflow:
 ```cpp
-sc_uint<6> k, m;
+sc_uint<7> k, m;
 k = 41; m = 42;
-sc_uint<8> res2 = (k - m) % 11;              // Non-equivalent
-sc_uint<8> res2 = sc_uint<8>(k - m) % 11;    // OK
+sc_uint<8> res = (k - m) % 11;   // Non-equivalent
+res = sc_uint<8>(k - m) % 11;    // OK
+unsigned u = 1;
+res = u << 32;                   // Non-equivalent: 1 in SC, 0 in SV
 ```
 
 (6) Function call with side effect is not supported in complex conditions with ```||``` and ```&&``` as function body is inlined and returned value stored in temporary variable. 
@@ -228,8 +231,11 @@ bool a = sig.read().a;
 
 ## Supported C++ and SystemC types
 
-Supported types conversion into SV
- 
+It is recommended to use SC data types instead of C++ types where it is possible. Using C++ data types make sense for 1bit value -- ```bool``` type and as ```for``` -- loop iterators.
+Using ```sc_bigint<N>```/```sc_biguint<N>``` results in more accurate arithmetic than ```sct_int<N>```/```sct_uint<N>``` and is free from implicit promotion to ```int64_t```/```uint64_t```. Drawback of ```sc_bigint<N>```/```sc_biguint<N>``` is simulation speed slow down.
+
+Supported types conversion into SV types are given in the table below.
+
 | C++/SC type               | SV type           | SC synthesizable standard |
 | ------------------------- | ----------------- | ------------------------- |
 | ```sct_uint<N>```         | logic signed [N]  | nothing if N = 0  |
