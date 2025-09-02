@@ -107,7 +107,9 @@ Access to modular interface members allowed through a port interface (```sc_port
 1. Record/modular interface in array cannot have members of array of pointers, array of port interfaces, and array of record/modular interface. Such record/modular interface can have non-pointer member and arrays of data and ports/signals.
 1. Array of record cannot be accessed at index which is the same array element, for example: ```a[a[i].m].m;``` -– not supported, ```a[b[i].n].m``` –- supported.
 1. Array and array of pointers, including array of signals/ports, can be passed into function. Multidimensional array also can be passed into function.
-1. ```std::array``` supported for SC objects (modules, signals, ports) as well as for data types. For data types ```std::array``` could be constant, non-constant or static constant (```static constexpr```) module member, no function local ```std::array``` supported. ```std::array``` can contain elements of ```std::array``` type. 
+
+1. ```std::array``` supported for SC objects (modules, signals, ports) as well as for data types. For data types ```std::array``` could be non-constant, constant or static constant (```static constexpr```). ```std::array``` can be  module member as well as function local variable. ```std::array``` can contain elements of ```std::array``` type, i.e. multi-dimensional arrays supported. 
+
 1. ```std::pair``` of data types module member supported. ```std::pair``` could be constant or non-constant, no function local ```std::pair``` supported.
 1. SC vector (```sc_vector```) supported for signals, ports, modules and modular interfaces. Two-dimensional vector (vector of vectors) also supported. SC vector instances can be instantiated in modules and modular interfaces, including array of modular interfaces. SC vector cannot be passed to or returned from function.
 1. Uninitialized local variable of SystemC data type (```sc_uint```, ```sc_biguint```, ...) has got zero value in generated code as it got in the default constructor.
