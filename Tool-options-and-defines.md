@@ -58,3 +58,9 @@ ul = 1 << x;              // Warning, signed literal in shift
 ul = 1U << x;           
 ul = x + z;               // False warning for uint8_t
 ```
+
+## Generate port map file
+
+Generate port map file and top module wrapper with flatten port arrays, port map file used for SC/SV mixed language simulation by a vendor simulation tool. 
+With this option, design top module should use ```bool``` type for 1bit values (not ```sc_uint<1>```) and ```sct_uint/sct_int``` elsewhere. 
+Se the port map generation example [here](https://github.com/intel/systemc-compiler/tree/main/designs/examples/portmap).
