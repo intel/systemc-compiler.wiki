@@ -13,20 +13,15 @@ To rebuild and install ICSC after update (```git pull```):
 # Prepare to installation
 
 ICSC can be installed at any Linux OS with:
- * Any C++ compiler supports C++17
- * CMake version 3.13 or later
- * git to clone ICSC repository
-
-Default Ubuntu 20.04/22.04 C++ compiler is g++ 9.3.0/11.3.0 that works fine. Default Ubuntu 20.04/22.04 CMake version is 3.16/3.22 that works fine.
+ * ```g++``` version 9.3.0 or later
+ * ```CMake``` version 3.13 or later
+ * ```git``` to clone ICSC repository
 
 Initial step before installation is to setup some folder as ```$ICSC_HOME``` and clone ISCS source repository to ```$ICSC_HOME/icsc```:
 ```bash
 $ export ICSC_HOME=/home/username/sc_tools     ## where /home/username is your home folder
 $ git clone https://github.com/intel/systemc-compiler $ICSC_HOME/icsc
 ```
-
-If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/username/projects/``` instead of  ```/mnt/C/somefolder/```).
-
 After clone before installation there is the following folder structure:
 
 ```text
@@ -48,6 +43,16 @@ After clone before installation there is the following folder structure:
         * install.sh      -- Installation script
         * install_icsc.sh -- Rebuild script after update from the repository
 ```
+
+## WSL specific actions
+
+In WSL you can choose a Linux distribution, default is Ubuntu 24.04 LTS. Check the Linux distribution has ```g++``` compiler and ```CMake``` installed, if not install them with:
+```bash
+sudo apt install g++
+sudo apt install cmake
+```
+If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/username/projects/``` instead of  ```/mnt/C/somefolder/```).
+
 
 
 # First installation with install.sh
