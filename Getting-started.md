@@ -1,13 +1,11 @@
-This page explains building and installation of ICSC on any Linux OS including Linux in WSL. In the following description Ubuntu 24.04 is used, all operations are done in ```bash``` terminal.
-
-ICSC is based on Clang/LLVM tool chain. It uses Google Protobuf library and patched SystemC library. Patched SystemC sources are uploaded into ICSC repository.   
+This page explains building and installation of ICSC on any Linux OS including Linux in WSL. In the following description we use Ubuntu 24.04 as example, all operations are done in ```bash``` terminal.
 
 There are two ways to first install ICSC: 
  * Installation with ```install.sh``` script -- checked for SLES, Ubuntu, including WSL 
  * Installation with ```install2.sh``` script to install into specified folder separate from the sources
  * Manual installation
 
-To rebuild and install ICSC after update (```git pull```):
+To rebuild ICSC after update (```git pull```):
  * Rebuild script ```install_icsc.sh``` 
 
 # Prepare to installation
@@ -48,16 +46,14 @@ After clone before installation there is the following folder structure:
 
 In WSL you can choose a Linux distribution, default is Ubuntu 24.04 LTS. Check the Linux distribution has ```g++``` compiler and ```CMake``` installed, if not install them with:
 ```bash
-sudo apt install g++
-sudo apt install cmake
+$ sudo apt install g++
+$ sudo apt install cmake
 ```
 If you are using WSL, use a native Linux disk, NOT a Windows disk (e.g., use ```/home/username/projects/``` instead of  ```/mnt/C/somefolder/```).
 
 
 
 # First installation with install.sh
-
-The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```. ```install_icsc.sh``` does download, build and installation Protobuf, Clang/LLVM, gdb (optional), after that it does build and installation of ICSC in release and debug modes. All the includes and libraries are installed into folder specified with ```$ICSC_HOME``` environment variable, which should be set up before. 
 
 Open bash terminal and run ```icsc/install.sh``` from ```$ICSC_HOME``` folder:
 ```bash
@@ -67,17 +63,19 @@ $ cd $ICSC_HOME
 $ source setenv.sh                  ## setup PATH and LD_LIBRARY_PATH
 ```
 
-Tool is ready to use.
-
-The ```install.sh``` has an option ```gdb``` to download and build ```gdb 11.2``` with ```Python3``` which required for [SystemC pretty printers](https://github.com/intel/systemc-compiler/wiki/Getting-started#pretty-printers-for-systemc-types). If system default ```gdb``` does not work with pretty printers well, this option could be used:
-```bash
-$ icsc/install.sh gdb               ## run install with gdb build
-```
-
 Before using the installed tool in a new terminal it needs to run ```setenv.sh```:
 ```bash
 $ cd $ICSC_HOME
 $ source setenv.sh                  ## setup PATH and LD_LIBRARY_PATH
+```
+
+## Installation options
+
+The ```install.sh``` script contains all the stages of manual installation, that includes generating SystemVerilog code for ```examples```. ```install_icsc.sh``` does download, build and installation Protobuf, Clang/LLVM, gdb (optional), after that it does build and installation of ICSC in release and debug modes. All the includes and libraries are installed into folder specified with ```$ICSC_HOME``` environment variable, which should be set up before. 
+
+The ```install.sh``` has an option ```gdb``` to download and build ```gdb 11.2``` with ```Python3``` which required for [SystemC pretty printers](https://github.com/intel/systemc-compiler/wiki/Getting-started#pretty-printers-for-systemc-types). If system default ```gdb``` does not work with pretty printers well, this option could be used:
+```bash
+$ icsc/install.sh gdb               ## run install with gdb build
 ```
 
 Release and debug mode for user design is supported with two version of SystemC library installed: 
@@ -88,11 +86,6 @@ Using debug mode allows to see SystemC channels and data type variables in debug
 
 # Rebuild and installation after update
 
-To rebuild and install ICSC after update in the folder where it already installed:
- * ```install_icsc.sh``` could be used instead of  ```instal.sh```. 
-
-**Attention**: in Version 1.6.9 Clang/LLVM version updated to 18.1.8 that requires full installation as described above. 
-
 Open bash terminal and run ```icsc/install_icsc.sh``` from ```$ICSC_HOME``` folder:
 ```bash
 $ cd $ICSC_HOME           
@@ -100,7 +93,7 @@ $ source setenv.sh                  ## setup PATH and LD_LIBRARY_PATH
 $ icsc/install_icsc.sh              ## rebuild and install ICSC libraries
 ```
 
-```install_icsc.sh``` does build ICSC libraries and installation in ```$ICSC_HOME``` folder.
+Script ```install_icsc.sh``` builds ICSC libraries and installation in ```$ICSC_HOME``` folder.
 It works faster than ```install.sh``` which additionally does build and installation of all the dependencies.
 
 # First installation with install2.sh
