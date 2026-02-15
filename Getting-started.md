@@ -3,7 +3,7 @@ This page explains building and installation of ICSC on any Linux OS. In the fol
 ICSC is based on Clang/LLVM tool chain. It uses Google Protobuf library and patched SystemC library. Patched SystemC sources are uploaded into ICSC repository.   
 
 There are two ways to first install ICSC: 
- * Installation with ```install.sh``` script -- checked for SLES12, Ubuntu 22.04 and Ubuntu 20.04
+ * Installation with ```install.sh``` script -- checked for SLES, Ubuntu, including WSL 
  * Installation with ```install2.sh``` script to install into specified folder separate from the sources
  * Manual installation
 
