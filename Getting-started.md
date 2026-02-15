@@ -1,4 +1,4 @@
-This page explains building and installation of ICSC on any Linux OS. In the following description Ubuntu 24.04 is used, all operations are done in ```bash``` terminal.
+This page explains building and installation of ICSC on any Linux OS including Linux in WSL. In the following description Ubuntu 24.04 is used, all operations are done in ```bash``` terminal.
 
 ICSC is based on Clang/LLVM tool chain. It uses Google Protobuf library and patched SystemC library. Patched SystemC sources are uploaded into ICSC repository.   
 
