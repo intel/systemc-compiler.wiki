@@ -1486,10 +1486,12 @@ target_compile_definitions(design-any-mode PUBLIC SCT_DEBUG)
 
 
 ```SCT_DEBUG``` option also enables debug signals in ```sct_prim_fifo``` which implements target, initiator and FIFO in TLM mode. There are ```core_req```, ```core_ready``` and ```core_data``` signals, similar to signals between target/initiator.
-```sct_prim_register``` which implements register in TLM mode has ```curr_val``` which is value to be read.    ```sct_prim_synchronizer``` which implements synchronizer in TLM mode has ```curr_val``` and ```next_val```. ```curr_val``` is value to be read, ```next_val``` is just written value.
+```sct_prim_register``` which implements register in TLM mode has ```curr_val``` which is value to be read. ```sct_prim_synchronizer``` which implements synchronizer in TLM mode has ```curr_val``` and ```next_val```. ```curr_val``` is value to be read, ```next_val``` is just written value.
+
 
 TLM mode simulation in the simulation tool can be used as normal SystemC simulation.
 There is a problem with multiple put/get to a channel in the same cycle. That leads to only last data is stored. To detect this error ```SCT_TLM_DEBUG``` compile time define option is provided. This option can be used in TLM mode:
+
 ```make
 target_compile_definitions(design-tlm PUBLIC SCT_TLM_MODE SCT_DEBUG SCT_TLM_DEBUG)
 ```
