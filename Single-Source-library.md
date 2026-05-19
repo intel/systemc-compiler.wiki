@@ -2,12 +2,12 @@
 
 Single Source library consists of communication channels with functional interfaces. 
 
-![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_channels.jpg)
+<img width="599" height="250" alt="image" src="https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_channels.jpg" />
 
 Target and Initiator in pair connect two processes in different modules. FIFO connects two processes in the same module as well as serves as a storage for one process. Buffer is a fast version of FIFO to be used in sequential process(es) only. Pipe is used to pipeline computation for multiple cycles. 
 Register adds state for combinational process.
 
-![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_usage.jpg)
+<img width="622" height="356" alt="image" src="https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_usage.jpg" />
 
 The Single Source modules work in two modes: cycle accurate (RTL) and approximate time (TLM). 
 Cycle accurate _RTL mode_ intended for hardware synthesis. In RTL mode the modules provide cycle accurate simulation.
@@ -58,6 +58,19 @@ add_executable(sct_def_traits sc_main.cpp)
 target_compile_definitions(sct_def_traits PUBLIC -DSCT_TLM_MODE)
 target_compile_definitions(sct_def_traits PUBLIC -DSCT_CMN_TRAITS=SCT_NEGEDGE_POSRESET)
 ```
+
+## Simulation modes 
+
+SystemC design with SingleSource channels can be run in the following modes.
+
+| Purpose | Defines required | Comment |
+| ---------- | --------- | ------- |
+| Cycle accurate simulation | - | Any C++ IDE |
+| Cycle accurate simulation with waveforms | ```#define DEBUG_SYSTEMC``` | SystemC traces and vendor simulation tools |
+| High-level synthesis with ICSC | ```#define __SC_TOOL__``` | The define provided by ```svc_target()``` |
+| Approximately timed simulation | ```#define SCT_TLM_MODE``` | Used to speed simulation |
+| Loosely timed simulation | ```#define SCT_TLM_MODE``` | Set template parameter ```TLM_MODE = SCT_CMN_LT_MOD``` for the specified channels |
+
 
 ## Library interfaces
 
@@ -329,7 +342,8 @@ There are three kinds of connections which could be organized:
 
 In combinational connection request part of connection contains ```core_req``` and ```core_data``` signals, which could be used directly or through the pipelining register (specified with second parameter of Target/Initiator constructor). There is no back-pressure signal, so Target process should be always ready to get request. Initiator process does not need to check ready to put request (method ```ready()``` always returns true).
 
-![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_comb_conn.jpg)
+
+<img width="280" height="190" alt="image" src="https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_comb_conn.jpg" />
 
 Combinational connection is provided with last parameter of ```sct_target<>``` constructor or with using special target class ```sct_comb_target<>```.
 
@@ -411,7 +425,7 @@ In buffered connection ```core_ready``` signal is used as backpressure when Targ
 
 Request part of the connection contains ```core_req``` and ```core_data``` signals, which could be used directly or through the pipelining register (specified with second parameter of Target/Initiator constructor). The pipelining register is additional to the buffer register. Response part contains ```core_ready``` signal which is passed through register to avoid combinational loop. If target process is method this register explicitly added, if it is thread this register is implicitly provided by the process.
 
-![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_buff_conn.jpg)
+<img width="320" height="280" alt="image" src="https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_buff_conn.jpg" />
 
 ```cpp
 struct Producer : public sc_module {
@@ -458,7 +472,7 @@ void add_fifo(bool sync_valid = 0,        // Is register required to pipeline co
                                           // First element to get is always initialized to zero 
 ```
 
-![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_buff_fifo_conn.jpg)
+<img width="320" height="280" alt="image" src="https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_buff_fifo_conn.jpg" />
 
 ```cpp
 template<class T>
@@ -486,7 +500,7 @@ The first diagram below represents Target and Initiators accessed in thread proc
 
 Signal can be used for inter-process communication between processes in the same module. For communication between processes in different modules input/output ports are used together with signal. 
 
-![image](https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_sig_usage.jpg)
+<img width="450" height="350" alt="image" src="https://github.com/intel/systemc-compiler/blob/main/doc/pics/ss_sig_usage.jpg" />
 
 Signal and output port implement ```sct_inout_if```, and can be written by one process. Signal, input and output ports implement ```sct_in_if```, and can be read by one or mode processes.
 
