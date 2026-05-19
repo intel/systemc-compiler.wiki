@@ -1460,12 +1460,38 @@ Instead of that, process logic and process interconnect should based on operatio
 
 Development and most of the debug is intended to be done in RTL mode. After RTL mode tests passed, TLM mode could be used for faster simulation. If TLM mode behavior differs from RTL mode, it could be debugged with C++ debugger or in commercial simulators.
 
-To debug TLM mode in the simulation tool, ```EXTR_SIM_DEBUG``` option should be defined for ```syscan``` tool:
-```make
-syscan ... -cflags "-DEXTR_SIM_DEBUG" ... 
+
+SystemC provides functions to create VCD trace file with specified channels. To enable VCD traces it needs to define ```SCT_DEBUG```. There are ```trace()``` implementations for FIFO, Initiator/Target and other channels. To specify required channels it needs to call ```trace()``` for them in the module constructor.
+
+```cpp
+SC_MODULE(MyModule) {
+    sc_trace_file*      tf;
+    sct_fifo<T,2>       fifo{"fifo"};
+    sct_target<T>       targ{"targ"};
+    
+    SC_CTOR(MyModule) {
+        tf = sc_create_vcd_trace_file("trace1");   // Create and opene trace file
+        fifo.trace(tf);                            // Add fifo to trace
+        targ.trace(tf);                            // Add targ to trace
+    }
+    ~MyModule() {
+        sc_close_vcd_trace_file(tf);               // Close trace file
+    }
+}
 ```
 
-```EXTR_SIM_DEBUG``` option enables debug signals in ```sct_prim_fifo``` which implements target, initiator and FIFO in TLM mode. There are ```core_req```, ```core_ready``` and ```core_data``` signals, similar to signals between target/initiator.
+```make
+target_compile_definitions(design-any-mode PUBLIC SCT_DEBUG)
+```
+
+
+```SCT_DEBUG``` option also enables debug signals in ```sct_prim_fifo``` which implements target, initiator and FIFO in TLM mode. There are ```core_req```, ```core_ready``` and ```core_data``` signals, similar to signals between target/initiator.
 ```sct_prim_register``` which implements register in TLM mode has ```curr_val``` which is value to be read.    ```sct_prim_synchronizer``` which implements synchronizer in TLM mode has ```curr_val``` and ```next_val```. ```curr_val``` is value to be read, ```next_val``` is just written value.
 
 TLM mode simulation in the simulation tool can be used as normal SystemC simulation.
+There is a problem with multiple put/get to a channel in the same cycle. That leads to only last data is stored. To detect this error ```SCT_TLM_DEBUG``` compile time define option is provided. This option can be used in TLM mode:
+```make
+target_compile_definitions(design-tlm PUBLIC SCT_TLM_MODE SCT_DEBUG SCT_TLM_DEBUG)
+```
+
+
