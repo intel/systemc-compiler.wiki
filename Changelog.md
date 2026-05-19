@@ -1,3 +1,19 @@
+###  Version 1.7.6 (May`26)
+   * AI skills added
+   * VS code extension to install and update the tool
+
+###  Version 1.7.4 (Feb`26)
+   * Multiple fixes with record support 
+   * Fixes for record constructors   
+
+### Version 1.6.25 (Aug`25) 
+   * Arithmetic operations and integer literals fixes
+   * Comparison signness, zero width signal concatenation are fixed, incr/decr in expression warning
+   * Big literals (>64bit) supported
+
+### Version 1.6.18 (May`25) 
+   * C++20 and SystemC 3.0.1
+
 ### Version 1.6.10 (Dec`24)
    * Record with base class can be used as channel payload
    * Static and static const array in modular interface fixed
