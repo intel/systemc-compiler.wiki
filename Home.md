@@ -32,7 +32,7 @@ There are [SingleSource library training slides](https://github.com/intel/system
 
 ## Getting started
 
-ICSC is based on Clang/LLVM frontend and can be installed at most Linux OS. There is ```install.sh``` script that downloads and builds ICSC and the required dependencies at **Ubuntu 24.04**, **Ubuntu 22.04**, **SLES15**, **SLES12** and others.
+ICSC is based on Clang/LLVM frontend and can be installed at **most Linux OS** as well as **Windows Subsystem for Linux (WSL)**. There is ```install.sh``` script that downloads and builds ICSC and the required dependencies at **Ubuntu 24.04**, **Ubuntu 22.04**, **Ubuntu 20.04**, **SLES15**, **SLES12** and others.
 
 Instructions how to build and run ISCS are given at [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started).
 
