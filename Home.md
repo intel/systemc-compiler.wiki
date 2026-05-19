@@ -27,7 +27,17 @@ Common SystemC Library has three parts:
 * [Types and utility functions](https://github.com/intel/systemc-compiler/wiki/Types-and-utility-functions)
 * [Immediate and temporal assertions](https://github.com/intel/systemc-compiler/wiki/Immediate-and-temporal-assertions-in-SystemC)
 
-There are [SingleSource library training slides](https://github.com/intel/systemc-compiler/blob/main/doc/papers/single_source_training.pdf).
+
+## AI support
+
+Existing LLMs are quite proficient with the SystemC language and can generate, debug, and review synthesizable design code.
+SystemC design with Single Source library channels provides a higher level of abstraction compared to the conventional Verilog/VHDL-based methodology:  fewer input/output ports and signals, smaller and clearer functional interfaces for channels, and lots of reusable modules and functions.
+All of this makes LLM application even more efficient.
+
+To specify the SystemC Compiler and Single Source library semantics, rules, and restrictions, we use [Agent Skills](https://github.com/intel/systemc-compiler/blob/main/.github/skills/systemc-tools/SKILL.md). The skills is based on several [Basic documents](https://github.com/intel/systemc-compiler/tree/main/doc/skills), ICSC unit tests, designs and examples. We have applied the skills to multiple SystemC designs. 
+There are two simple examples:
+* [Single Source channels demo](https://github.com/intel/systemc-compiler/tree/main/designs/examples/copilot/chan_demo)
+* [AMBA APB subordinate port](https://github.com/intel/systemc-compiler/tree/main/designs/examples/copilot/apb_port)
 
 
 ## Getting started
@@ -36,7 +46,11 @@ ICSC is based on Clang/LLVM frontend and can be installed at **most Linux OS** a
 
 Instructions how to build and run ISCS are given at [Getting started](https://github.com/intel/systemc-compiler/wiki/Getting-started).
 
-## SystemC resources
+## Documentation and resources
+
+Intel SystemC Compiler [User guide](https://github.com/intel/systemc-compiler/blob/main/doc/ug.pdf).
+
+Single Source library [Training slides](https://github.com/intel/systemc-compiler/blob/main/doc/papers/single_source_training.pdf).
 
 SystemC is C++ based language specified by [IEEE 1666-2023](https://standards.ieee.org/ieee/1666/7293/).
 
