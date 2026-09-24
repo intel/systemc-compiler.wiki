@@ -1,8 +1,8 @@
 This page describes how various features of SystemC and C++ are supported by ICSC tool.
 
 ### Terminology
-* Module -- SystemC module, a C++ class/structure inherits ```sc_module```
-* Modular interface -- SystemC module which inherits ```sc_interface```
+* Module -- C++ class/structure inherits ```sc_module```
+* Modular interface -- C++ class/structure inherits ```sc_module``` and ```sc_interface```
 * Record -- C++ class/structure which is not module nor modular interface
 * Signal -- SystemC ```sc_signal```
 * Port -- SystemC ```sc_in``` and ```sc_out```
