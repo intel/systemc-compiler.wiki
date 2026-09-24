@@ -271,7 +271,8 @@ Literals up to 4096 symbols in given radix are supported. Literals with more tha
 * sc_signal_resolved, sc_signal_rv
 * sc_inout
 * sc_logic , sc_lv, sc_bit
-* fixed-point types: sc_signed, sc_unsigned, sc_fix, sc_ufix, sc_fixed, sc_ufixed 
+* sc_signed, sc_unsigned
+* fixed-point types: sc_fix, sc_ufix, sc_fixed, sc_ufixed 
 * floating-point types: float, double
 * sc_export
 
