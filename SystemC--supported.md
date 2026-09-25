@@ -238,26 +238,27 @@ Using ```sc_bigint<N>```/```sc_biguint<N>``` results in more accurate arithmetic
 
 Supported types conversion into SV types are given in the table below.
  
+
 | C++/SC type               | SV type           | SC synthesizable standard |
 | ------------------------- | ----------------- | ------------------------- |
-| ```sct_uint<N>```         | logic [N]  | nothing if N = 0  |
-| ```sct_int<N>```          | logic signed [N]  | nothing if N = 0  |
-| ```sc_uint<N>```, ```sc_biguint<N>``` | logic [N] |  |
-| ```sc_int<N>```, ```sc_bigint<N>```   | logic signed [N]  |  |
-| ```sc_bv<N>```                        | logic [N] |  |
+| ```sct_uint<N>```         | logic [N-1:0]  | nothing if N = 0  |
+| ```sct_int<N>```          | logic signed [N-1:0]  | nothing if N = 0  |
+| ```sc_uint<N>```, ```sc_biguint<N>``` | logic [N-1:0] |  |
+| ```sc_int<N>```, ```sc_bigint<N>```   | logic signed [N-1:0]  |  |
+| ```sc_bv<N>```                        | logic [N-1:0] |  |
 | bool	                    | logic             |  |
-| char, signed char, int8_t | logic signed [8]  | ```const char*``` considered as string literal |
-| unsigned char, uint8_t    | logic [8]         |  |
-| short, int16_t            | logic signed [16] |  |
-| unsigned short, uint16_t  | logic [16]        |  |
+| char, signed char, int8_t | logic signed [7:0]  | ```const char*``` considered as string literal |
+| unsigned char, uint8_t    | logic [7:0]         |  |
+| short, int16_t            | logic signed [15:0] |  |
+| unsigned short, uint16_t  | logic [15:0]        |  |
 | int, int32_t              | integer           | 32bit |
 | unsigned int, uint32_t    | integer unsigned  | 32bit |
-| long                      | logic signed [64] | 32/64bit depends on platform |
-| long long, int64_t        | logic signed [64] | 64bit |
-| unsigned long             | logic [64]        | 32/64bit depends on platform |
-| unsigned long long, uint64_t | logic [64]     | 64bit |
-| __uint128_t               | logic [128 ]      |   |
-| __int128_t                | logic signed [128] |  |
+| long                      | logic signed [63:0] | 32/64bit depends on platform |
+| long long, int64_t        | logic signed [63:0] | 64bit |
+| unsigned long             | logic [63:0]        | 32/64bit depends on platform |
+| unsigned long long, uint64_t | logic [63:0]     | 64bit |
+| __uint128_t               | logic [127:0]      |   |
+| __int128_t                | logic signed [127:0] |  |
 
 As long and unsigned long always generated as logic 64bit, only 64bit platforms are supported.
 
