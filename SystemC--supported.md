@@ -1,8 +1,8 @@
 This page describes how various features of SystemC and C++ are supported by ICSC tool.
 
 ### Terminology
-* Module -- C++ class/structure inherits ```sc_module```
-* Modular interface -- C++ class/structure inherits ```sc_module``` and ```sc_interface```
+* Module -- SystemC module, a C++ class/structure inherits ```sc_module```
+* Modular interface -- SystemC module which inherits ```sc_interface```
 * Record -- C++ class/structure which is not module nor modular interface
 * Signal -- SystemC ```sc_signal```
 * Port -- SystemC ```sc_in``` and ```sc_out```
@@ -15,7 +15,6 @@ This page describes how various features of SystemC and C++ are supported by ICS
 1. Non-rectangular data structures are not supported, with exception for arrays of modules. Rectangular data structures means all the pointers in array points to sub-array of the same size.
 1. All ports must be connected to signals in the design or its testbench. If a port not connected to a signal in the design (connected in testbench), such a port is promoted to design top module port which has the correspondent name. In case of name collision, numerical suffix is used (suffix starts with 0).
 1. Port can be connected to a signal through module hierarchy. That means the port and signal can belong to different modules, not necessary to child and parent or two children of the same parent (1).
-
 
 (1) Example of port cross-binding:
 ```cpp
@@ -48,9 +47,11 @@ SC_MODULE(C) {
 1. Record can have constructor, field in-place initialization and initializer list. Record constructor can contain function calls. Record field in-place initialization and constructor initializer list cannot contain function calls.
 Record cannot have non-default copy/move constructors and operators. Record can have user defined ```operator ==()``` which should have default semantic (required for record used as channel data type).
 
+1. Record can be constructed or assigned with another record (```Rec r1; Rec r2 = r1; r2 = r1;```) or temporal record object returned from function (```Rec r1 = f(); r1 = g();```) or constructed in-place (```Rec r1 = Rec{}; r1 = Rec{}```). To use in-place initialization the record class should have default constructor with empty body, fields in-place initialization and initializer list allowed.
+
 1. Record can have one or multiple base classes. Record base class cannot have constructor body (constructor body should be empty), but can have initialization list and in-place initialization. Virtual functions in records are not supported.
 
-1. Channel/port can have record as its payload (12). Such record should have default constructor, ```operator ==()```, ```operator <<()``` and ```sc_trace()``` implemented. Record channel/port can be in left part of assignment if right part has: record variable, record default constructor, function call returns record, another channel/port variable of the same type. Record with base class can be used as channel payload.
+1. Channel/port can have record as its payload (12). Such record should have default constructor, ```operator ==()``` with default semantic, ```operator <<()``` and ```sc_trace()``` implemented. Record channel/port can be in left part of assignment if right part has: record variable, record default constructor, function call returns record, another channel/port variable of the same type. Record with base class can be used as channel payload.
 
 1. There is one top module in design. Top module can contains module instances as well as other fields. All instances are module fields, no global/namespace variables supported. Global/namespace constants supported.
 
@@ -74,7 +75,7 @@ Constant static one and multi-dimensional arrays are supported: ```static conste
 1. Result of operation in generated SV is the same as in correspondent operation in SC code. That means simulation results are equivalent. Only one exception is bitwise not ```~``` for C++ boolean type. As C++ boolean in promoted to ```int```, in bitwise operator all bits are considered that leads to different semantic than in generated SV. Therefore bitwise not ```~``` is prohibited for boolean argument, use logical not ```!``` instead (3).
 1. There are several operations where SystemC and SV have different rules for left operand cast: ```>>```, ```/```, ```%```. These operations cannot have as left operand expression with ```sc_bigint```/```sc_biguint``` variables or signals. Single ```sc_bigint```/```sc_biguint``` variable or signal/port object can be used there (4).
 1. Operations with SC and C++ data type arguments can lead to overflow. Using such expressions as part of another expression can lead to non-equivalent simulation results. It is recommended to explicitly cast such expressions to the desired width. 
-Left shift overflow for C++ data type is prohibited (5).
+Left shift for C++ data types is cyclic which is not supported in the generated SV code. Therefore left shift overflow for C++ data type is prohibited (5).
 
 1. Pointers are supported. Pointers are normally initialized at elaboration phase and de-referenced in process body. Pointer dereference ```*``` and ```->``` supported.  Pointer comparison supported. Obtaining object address with ```&``` is not supported. Operator ```new```/```new[]``` and operator ```delete```/```delete[]``` not supported. 
 1. Local pointers to non-port/non-channel object supported. Local pointer to port/signal not supported. Pointer assignment is supported at local pointer variable declaration only. Local pointer without declaration allowed, but makes no sense. 
@@ -107,12 +108,13 @@ Access to modular interface members allowed through a port interface (```sc_port
     * all modular interface/record, pointed by array elements, must have the same process code and member function code (9).
 1. Record/modular interface in array cannot have members of array of pointers, array of port interfaces, and array of record/modular interface. Such record/modular interface can have non-pointer member and arrays of data and ports/signals.
 1. Array of record cannot be accessed at index which is the same array element, for example: ```a[a[i].m].m;``` -– not supported, ```a[b[i].n].m``` –- supported.
-1. Array and array of pointers, including array of signals/ports, can be passed into function. Multidimensional array also can be passed into function.
+1. Array and array of pointers, including array of signals/ports, can be passed into function. Multidimensional array also 
+can be passed into function.
 
 1. ```std::array``` supported for SC objects (modules, signals, ports) as well as for data types. For data types ```std::array``` could be non-constant, constant or static constant (```static constexpr```). ```std::array``` can be  module member as well as function local variable. ```std::array``` can contain elements of ```std::array``` type, i.e. multi-dimensional arrays supported. 
 
 1. ```std::pair``` of data types module member supported. ```std::pair``` could be constant or non-constant, no function local ```std::pair``` supported.
-1. SC vector (```sc_vector```) supported for signals, ports, modules and modular interfaces. Two-dimensional vector (vector of vectors) also supported. SC vector instances can be instantiated in modules and modular interfaces, including array of modular interfaces. SC vector cannot be passed to or returned from function.
+1. SC vector (```sc_vector```) supported for signals, ports, modules and modular interfaces. Multi-dimensional vector (vector of vectors) also supported. SC vector instances can be instantiated in modules and modular interfaces, including array of modular interfaces. SC vector cannot be passed to or returned from function.
 1. Uninitialized local variable of SystemC data type (```sc_uint```, ```sc_biguint```, ...) has got zero value in generated code as it got in the default constructor.
 1. Non-constant module fields cannot be initialized in constructor or in place. After elaboration phase non-constant fields have unknown value. They need to be initialized in reset section of a process. 
 
@@ -188,10 +190,9 @@ struct B : sc_module {
    A* a[N];
    B () {
       for (int i = 0; i < N; ++i) 
-          a = new A(i==0);       // Different modular interface -- not supported 
+          a[i] = new A(i==0);     // Different modular interface -- not supported 
    } 
 };
-
 ```
 
 (10) Example of constant initialization in ```before_end_of_elaboration```
@@ -230,35 +231,33 @@ bool a = sig.read().a;
 ```
 
 
-
-
 ## Supported C++ and SystemC types
 
 It is recommended to use SC data types instead of C++ types where it is possible. Using C++ data types make sense for 1bit value -- ```bool``` type and as ```for``` -- loop iterators.
 Using ```sc_bigint<N>```/```sc_biguint<N>``` results in more accurate arithmetic than ```sct_int<N>```/```sct_uint<N>``` and is free from implicit promotion to ```int64_t```/```uint64_t```. Drawback of ```sc_bigint<N>```/```sc_biguint<N>``` is simulation speed slow down.
 
 Supported types conversion into SV types are given in the table below.
-
+ 
 | C++/SC type               | SV type           | SC synthesizable standard |
 | ------------------------- | ----------------- | ------------------------- |
-| ```sct_uint<N>```         | logic signed [N-1:0]  | nothing if N = 0  |
-| ```sct_int<N>```          | logic signed [N-1:0]  | nothing if N = 0  |
-| ```sc_int<N>```, ```sc_bigint<N>```   | logic signed [N-1:0]  |  |
-| ```sc_uint<N>```, ```sc_biguint<N>``` | logic [N-1:0]	        |  |
-| ```sc_bv<N>```                        | logic [N-1:0]         |  |
+| ```sct_uint<N>```         | logic [N]  | nothing if N = 0  |
+| ```sct_int<N>```          | logic signed [N]  | nothing if N = 0  |
+| ```sc_uint<N>```, ```sc_biguint<N>``` | logic [N] |  |
+| ```sc_int<N>```, ```sc_bigint<N>```   | logic signed [N]  |  |
+| ```sc_bv<N>```                        | logic [N] |  |
 | bool	                    | logic             |  |
-| char, signed char, int8_t | logic signed [7:0]  | ```const char*``` considered as string literal |
-| unsigned char, uint8_t    | logic [7:0]         |  |
-| short, int16_t            | logic signed [15:0] |  |
-| unsigned short, uint16_t  | logic [15:0]        |  |
+| char, signed char, int8_t | logic signed [8]  | ```const char*``` considered as string literal |
+| unsigned char, uint8_t    | logic [8]         |  |
+| short, int16_t            | logic signed [16] |  |
+| unsigned short, uint16_t  | logic [16]        |  |
 | int, int32_t              | integer           | 32bit |
 | unsigned int, uint32_t    | integer unsigned  | 32bit |
-| long                      | logic signed [63:0] | 32/64bit depends on platform |
-| long long, int64_t        | logic signed [63:0] | 64bit |
-| unsigned long             | logic [63:0]        | 32/64bit depends on platform |
-| unsigned long long, uint64_t | logic [63:0]     | 64bit |
-| __uint128_t               | logic [127:0]      |   |
-| __int128_t                | logic signed [127:0] |  |
+| long                      | logic signed [64] | 32/64bit depends on platform |
+| long long, int64_t        | logic signed [64] | 64bit |
+| unsigned long             | logic [64]        | 32/64bit depends on platform |
+| unsigned long long, uint64_t | logic [64]     | 64bit |
+| __uint128_t               | logic [128 ]      |   |
+| __int128_t                | logic signed [128] |  |
 
 As long and unsigned long always generated as logic 64bit, only 64bit platforms are supported.
 
@@ -271,8 +270,7 @@ Literals up to 4096 symbols in given radix are supported. Literals with more tha
 * sc_signal_resolved, sc_signal_rv
 * sc_inout
 * sc_logic , sc_lv, sc_bit
-* sc_signed, sc_unsigned
-* fixed-point types: sc_fix, sc_ufix, sc_fixed, sc_ufixed 
+* fixed-point types: sc_signed, sc_unsigned, sc_fix, sc_ufix, sc_fixed, sc_ufixed 
 * floating-point types: float, double
 * sc_export
 
