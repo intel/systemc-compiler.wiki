@@ -101,7 +101,6 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 |                | ```unsigned elem_num()``` | Number of elements in the channel, value updated last clock edge for METHOD, last DC for THREAD |
 |                | ```bool almost_full(unsigned N)``` | Return true if the channel has (LENGTH-N) elements or more, value updated last clock edge for METHOD, last DC for THREAD |
 |                | ```bool almost_empty(unsigned N)``` | Return true if the channel has N elements or less, value updated last clock edge for METHOD, last DC for THREAD |
-|                | ```void clk_nrst(sc_in<bool>& clk_in, sc_in<bool>& nrst_in)``` | Bind clock and reset to the channel |
 |                | ```void addTo(sc_sensitive& s)``` | Add put and get related signal to process sensitivity |
 |                | ```void addToPut(sc_sensitive& s)``` | Add put related signals to process sensitivity |
 |                | ```void addToGet(sc_sensitive& s)``` | Add get related signals to process sensitivity |
@@ -112,7 +111,7 @@ The interfaces contain non-blocking functions except ```b_put``` and ```b_get```
 |                | ```void write(const T& val)``` | Write to the signal/register | 
 |                | ```void addTo(sc_sensitive* s, sc_process_handle* p)``` | Add signals to process sensitivity | 
 
-Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are used to add the channel to process sensitivity list. 
+To add clock and reset to a channel its method ```clk_nrst``` should be used. Functions ```addTo```, ```addToPut```, ```addToGet``` and ```addPeekTo``` are used to add the channel to process sensitivity list. 
 Instead of ```addTo```  - ```operator <<``` can be used. Instead of ```addToPut```, ```addToGet``` and ```addPeekTo``` - ```operator <<``` with ```fifo.PUT```, ```<< fifo.GET``` and ```fifo.PEEK``` can be used.
 
 ## Processes
