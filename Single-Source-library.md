@@ -121,15 +121,15 @@ SystemC design with single source library can use method and thread processes cr
  * ```SCT_METHOD(proc, clk)``` -- sequential method process with synchronous reset,
  * ```SCT_METHOD(proc, clk, rst)``` -- sequential method process with asynchronous reset,
  * ```SCT_THREAD(proc)``` -- sequential thread process, same as  ```SC_THREAD(proc)```,
- * ```SCT_THREAD(proc, clk)``` -- sequential thread process with explicit clock,
- * ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process with explicit clock/reset.
+ * ```SCT_THREAD(proc, clk)``` -- sequential thread process with explicit clock provided,
+ * ```SCT_THREAD(proc, clk, rst)``` -- sequential thread process with explicit clock and reset provided.
 
 ```SCT_METHOD(proc)``` creates a combinational process operates with single source channels, signals/ports. 
 ```SCT_METHOD(proc, clk)``` and ```SCT_METHOD(proc, clk, rst)``` creates a sequential method process.
-```SCT_THREAD(proc)``` creates a sequential process operates with single source channels only. 
-```SCT_THREAD(proc, clk)``` creates a process operates with single source channels and reads single source signals (```sct_signal```) / ports (```sct_in```/```sct_out```).
-```SCT_THREAD(proc, clk, rst)``` creates **a universal sequential process** which can access single source channels and/or reads single source signals (```sct_signal```) / ports (```sct_in```/```sct_out```).
-```SC_CTHREAD``` macro is normally not used. 
+```SCT_THREAD(proc)``` creates a sequential process operates with single source channels, and SystemC signals/ports (```sc_signal```/```sc_in```/```sc_out```). 
+```SCT_THREAD(proc, clk)``` creates a process operates with single source channels, SystemC signals/ports (```sc_signal```/```sc_in```/```sc_out```) and single source signals/ports (```sct_signal```/```sct_in```/```sct_out```). At least one single source channel should be in the process sensitivity list.
+```SCT_THREAD(proc, clk, rst)``` creates **a universal sequential process** which can access any kinds of signals, ports and channels.
+```SC_CTHREAD``` macro is normally not used.  
 
 Difference between sequential method and thread processes is in simulation speed, method process is faster. Thread process allows to use ```wait()``` to introduce multiple states, which can simplify the process function code. Sequential method process function should have reset section and sequential logic section, and cannot have ```wait()``` calls.
 ```cpp
